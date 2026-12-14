@@ -6,6 +6,7 @@ App web (PT-BR) de acompanhamento de academia. Sem build: HTML + CSS + ES module
 - `index.html` — casca da página (nav, modal, timer).
 - `css/app.css` — estilos. Identidade: fundo escuro `#111214`, laranja `#ff5a1f`, títulos Barlow Condensed, texto Barlow.
 - `js/dados.js` — biblioteca de exercícios (`LIB`), músculos, dias e rotina padrão ABC (`DEF`).
+- `js/midia.js` — animação de execução (2 quadros, Everkinetic em `assets/exercicios/`, fotos remotas do free-exercise-db como fallback). `js/video.js` — player do YouTube (links em `R.videos`).
 - `js/app.js` — estado, telas (`vHoje`, `vAtivo`, `vSemana`, `vLib`, `vProg`), ações (delegação por `data-a`/`data-f`) e armazenamento.
 - `tests/smoke.cjs` — teste ponta a ponta com Playwright. `npm test`.
 - `docs/` — pesquisa, backlog e relatórios de QA/UX.
