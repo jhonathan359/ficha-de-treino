@@ -98,8 +98,8 @@ export function ligarMidia(ctx){
   const b=ev.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a;
   if(a==='mid-pp'){const an=b.closest('.anim'),p=an.classList.toggle('pausado');b.setAttribute('aria-pressed',p);b.setAttribute('aria-label',p?'Tocar animação':'Pausar animação')}
-  else if(a==='mid-fonte'){pref=b.dataset.fMid;const x=MID.ctx.exById(b.dataset.e);const m=document.getElementById('mid');m&&(m.outerHTML=midiaModal(x))}
-  else if(a==='yt-play'){const w=b.closest('.yt');w.innerHTML=iframe(b.dataset.yt,b.dataset.start);w.classList.add('tocando')}
+  else if(a==='mid-fonte'){pref=b.dataset.fMid;const x=MID.ctx.exById(b.dataset.e);const m=document.getElementById('mid');if(m){m.outerHTML=midiaModal(x);document.querySelector(`#mid [data-f-mid="${pref}"]`)?.focus()}}
+  else if(a==='yt-play'){const w=b.closest('.yt'),f=iframe(b.dataset.yt,b.dataset.start);if(!f)return;w.innerHTML=f;w.classList.add('tocando');w.querySelector('iframe')?.focus()}
   else if(a==='yt-rm')salvarVideo(b.dataset.e,'');
  });
  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vurl'){e.preventDefault();e.target.closest('.vid')?.querySelector('[data-a=save-v]')?.click()}});

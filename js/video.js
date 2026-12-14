@@ -41,7 +41,7 @@ export function validarLink(txt){
  if(!u)return{erro:'Isso não parece um link. Copie o endereço do vídeo (botão Compartilhar) e cole aqui.'};
  const yt=lerYouTube(txt);
  if(yt&&yt.erro)return{erro:'Não achei o vídeo nesse link do YouTube. Use o link do botão Compartilhar do vídeo.'};
- if(yt)return{ok:true,url:u.href};
+ if(yt){u.protocol='https:';return{ok:true,url:u.href}}
  if(u.protocol!=='https:')return{erro:'O link precisa começar com https://'};
  return{ok:true,url:u.href};
 }
@@ -58,7 +58,8 @@ function player(v,x){
   <img src="https://img.youtube.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy" data-yt-capa>${PLAY}</button></div>`;
 }
 export function iframe(id,start){
- const v={id,start:+start||0};
+ if(!ID.test(String(id)))return '';
+ const v={id,start:Math.max(0,Math.floor(+start||0))};
  return `<iframe src="${esc(embedUrl(v))}" title="Vídeo do YouTube" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 }
 
@@ -74,7 +75,7 @@ export function blocoVideo(x,url,erro){
  if(ok)return `<section class="vid" aria-label="Vídeo"><h3>Seu vídeo</h3>${player(yt,x)}
   <div class="row vid-ln"><a class="sm-t" href="${esc(watchUrl(yt))}" target="_blank" rel="noopener">Abrir no YouTube ↗</a><span class="sp"></span><a class="sm-t" href="${esc(buscaUrl(x))}" target="_blank" rel="noopener">Buscar outros ↗</a></div>
   <details class="vid-tr"${erro?' open':''}><summary>Trocar ou remover vídeo</summary>${campo(x,url,erro)}<button class="sm gh" data-a="yt-rm" data-e="${esc(x.id)}">Remover vídeo</button></details></section>`;
- const ext=url?`<p><a href="${esc(url)}" target="_blank" rel="noopener">Abrir seu vídeo salvo ↗</a></p>`:'';
+ const ext=/^https:\/\//i.test(url)?`<p><a href="${esc(url)}" target="_blank" rel="noopener">Abrir seu vídeo salvo ↗</a></p>`:'';
  return `<section class="vid" aria-label="Vídeo"><h3>Vídeo</h3>${ext}
   <a class="bt-yt" href="${esc(buscaUrl(x))}" target="_blank" rel="noopener">Buscar vídeo no YouTube ↗</a>
   <label class="lab vid-lab" for="vurl">Achou um bom (ou o professor mandou)? Cole o link: o vídeo toca aqui dentro.</label>
