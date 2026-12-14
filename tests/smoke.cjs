@@ -103,6 +103,10 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     ok(await p.evaluate(()=>document.querySelector('#mbx').contains(document.activeElement)),'Tab não sai do modal');
     await p.keyboard.press('Escape');
     ok(await p.evaluate(()=>document.activeElement.dataset.a==='info'),'foco volta para quem abriu o modal');
+    await p.focus('.ex[data-ix="1"] [data-a=info]');await p.keyboard.press('Enter');
+    await p.evaluate(()=>dispatchEvent(new HashChangeEvent('hashchange')));// a tela redesenha com o modal aberto
+    await p.keyboard.press('Escape');
+    ok(await p.evaluate(()=>document.activeElement.dataset.a==='info'&&document.activeElement.closest('[data-ix]').dataset.ix==='1'),'foco volta mesmo se a tela foi redesenhada com o modal aberto');
     await p.focus('.ex[data-ix="1"] [data-a=add-set]');await p.keyboard.press('Enter');
     ok(await p.evaluate(()=>document.activeElement.dataset.a==='add-set'&&document.activeElement.closest('[data-ix]').dataset.ix==='1'),'foco preservado depois de redesenhar');
 

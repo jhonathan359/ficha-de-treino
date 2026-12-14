@@ -42,7 +42,7 @@ function toast(t,undo){const el=$('#toast');el.innerHTML=`<span>${esc(t)}</span>
 const sr=t=>{const el=$('#sr');if(el){el.textContent='';setTimeout(()=>el.textContent=t,50)}};
 const fora=()=>[document.querySelector('.wrap'),document.querySelector('nav'),$('#rest'),$('#toast')];
 function modal(html){
- const m=$('#modal'),bx=$('#mbx');if(!m.classList.contains('on'))modal.ret=document.activeElement;
+ const m=$('#modal'),bx=$('#mbx');if(!m.classList.contains('on')){modal.ret=document.activeElement;modal.retK=fkey(modal.ret)}
  bx.innerHTML=html;bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');
  const h=bx.querySelector('h2,h3');if(h){h.id=h.id||'m-tt';bx.setAttribute('aria-labelledby',h.id)}else bx.removeAttribute('aria-labelledby');
  m.classList.add('on');document.body.classList.add('mo');fora().forEach(e=>e&&(e.inert=true));
@@ -50,7 +50,10 @@ function modal(html){
 }
 function closeM(){
  const m=$('#modal');if(!m.classList.contains('on'))return;m.classList.remove('on');document.body.classList.remove('mo');fora().forEach(e=>e&&(e.inert=false));
- const r=modal.ret;modal.ret=null;if(r&&r.isConnected&&r!==document.body)r.focus({preventScroll:true});
+ // quem abriu pode ter sido redesenhado enquanto o modal estava aberto: procura o equivalente pela mesma chave do render()
+ let r=modal.ret;const k=modal.retK;modal.ret=modal.retK=null;
+ if(r&&!r.isConnected&&k){try{r=$('#app').querySelector(k)}catch(e){r=null}}
+ if(r&&r.isConnected&&r!==document.body)r.focus({preventScroll:true});
 }
 function ask(msg,yes,fn){ask.fn=fn;modal(`<h3>${esc(msg)}</h3><div class="row" style="margin-top:16px;justify-content:flex-end"><button data-a="m-x">Cancelar</button><button class="dg" data-a="ask-ok">${esc(yes)}</button></div>`)}
 
