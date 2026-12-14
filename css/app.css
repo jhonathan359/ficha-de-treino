@@ -89,3 +89,5 @@ svg.ch{width:100%;height:220px;display:block}
 .pr{color:var(--ac);font-weight:600}
 @media(max-width:560px){.it{grid-template-columns:minmax(0,1fr) 56px 72px;}.it .rs{grid-column:span 1}.sets .pv{font-size:13px}.dy i{font-size:11px}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+#atualizar{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));width:min(460px,calc(100% - 24px));background:var(--pn2);border:1px solid var(--ln);border-radius:14px;padding:6px 6px 6px 14px;display:none;align-items:center;gap:8px;z-index:8;font-size:14px;box-shadow:0 8px 24px #0008}
+#atualizar.on{display:flex}#atualizar span{flex:1}#atualizar button{min-height:44px}

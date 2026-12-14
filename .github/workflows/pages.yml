@@ -22,7 +22,7 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html css js _site/
-          for d in assets manifest.webmanifest sw.js; do [ -e "$d" ] && cp -r "$d" _site/ || true; done
+          for d in assets icons manifest.webmanifest sw.js; do [ -e "$d" ] && cp -r "$d" _site/ || true; done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

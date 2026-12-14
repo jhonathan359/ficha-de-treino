@@ -1,4 +1,5 @@
 import {MUS,DIAS,LIB,it,DEF} from './dados.js';
+import {telaLigada,backupCard} from './pwa.js';
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,7 +15,7 @@ const q={};
 const put=(id,obj)=>{cache();if(mode!=='db')return;const v=JSON.parse(JSON.stringify(obj));q[id]=(q[id]||Promise.resolve()).then(()=>DB.doc(base+'/'+id).set(v)).catch(e=>toast('Não consegui salvar na nuvem: '+(e&&e.message||e)))};
 const drop=id=>{cache();if(mode!=='db')return;q[id]=(q[id]||Promise.resolve()).then(()=>DB.doc(base+'/'+id).delete()).catch(()=>{})};
 const saveR=()=>put('routine',R);
-const saveA=()=>lsSet(LSA,active);
+const saveA=()=>{lsSet(LSA,active);telaLigada(!!active)};
 
 const allEx=()=>LIB.concat(R.custom||[]);
 const exById=id=>allEx().find(e=>e.id===id)||{id,n:id,m:'—',eq:'',s:[],e:[]};
@@ -112,7 +113,7 @@ function vLib(){
  <button style="margin-top:14px" data-a="new-ex">+ Criar exercício próprio</button>`;
 }
 function vProg(){
- if(!S.length)return`<div class="card empty"><h2>Sem dados ainda</h2><p>Finalize o primeiro treino e aqui aparecem seus recordes, evolução de carga e volume por músculo.</p></div>`;
+ if(!S.length)return`<div class="card empty"><h2>Sem dados ainda</h2><p>Finalize o primeiro treino e aqui aparecem seus recordes, evolução de carga e volume por músculo.</p></div>${backupCard()}`;
  const used=[...new Set(S.flatMap(s=>s.items.map(i=>i.ex)))];
  if(!progEx||!used.includes(progEx))progEx=used[0];
  const pts=S.slice().reverse().map(s=>{const i=s.items.find(i=>i.ex===progEx);return i?{d:s.date,v:Math.max(...i.sets.map(t=>e1(t.w,t.r))),w:Math.max(...i.sets.map(t=>t.w))}:null}).filter(Boolean);
@@ -126,7 +127,7 @@ function vProg(){
  <div class="card"><h3>Séries por músculo · últimos 7 dias</h3><p class="mu sm-t">Faixa comum para hipertrofia: 10 a 20 séries semanais por grupo.</p>${MUS.map(m=>`<div class="mb"><span>${esc(m)}</span><div><i style="width:${mv[m]/mx*100}%"></i></div><b>${mv[m]}</b></div>`).join('')}</div>
  <div class="card"><h3>Histórico</h3>${S.map(s=>`<details class="hs"><summary><b>${esc(s.name)}</b><span class="mu sm-t">${esc(fmtD(s.date))} · ${mmss((s.end-s.start)/1000)} min · ${kg(vol(s))} kg</span></summary>
  ${s.items.map(i=>`<div class="sm-t" style="margin-top:6px"><b>${esc(exById(i.ex).n)}</b>: ${i.sets.map(t=>esc(kg(t.w))+'×'+esc(t.r)).join(' · ')}</div>`).join('')}
- ${s.note?`<p class="mu sm-t">${esc(s.note)}</p>`:''}<button class="sm gh" data-a="del-s" data-s="${esc(s.id)}">Apagar treino</button></details>`).join('')}</div>`;
+ ${s.note?`<p class="mu sm-t">${esc(s.note)}</p>`:''}<button class="sm gh" data-a="del-s" data-s="${esc(s.id)}">Apagar treino</button></details>`).join('')}</div>${backupCard()}`;
  drawChart.pts=pts;
 }
 function drawChart(){
@@ -271,7 +272,7 @@ async function cloud(){
 }
 function start(data){
  const loc=lsGet(LS);if(loc){if(loc.R)R=Object.assign({videos:{},custom:[]},loc.R);if(Array.isArray(loc.S))S=loc.S}
- active=(data&&data.active)||lsGet(LSA);
+ active=(data&&data.active)||lsGet(LSA);telaLigada(!!active);
  window.claude?.hot?.snapshot?.(()=>({active}));
  route();cloud();
 }
