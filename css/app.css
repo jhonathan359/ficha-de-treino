@@ -209,3 +209,5 @@ body.mo{overflow:hidden}
 }
 #atualizar{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));width:min(460px,calc(100% - 24px));background:var(--pn2);border:1px solid var(--ln);border-radius:14px;padding:6px 6px 6px 14px;display:none;align-items:center;gap:8px;z-index:8;font-size:14px;box-shadow:0 8px 24px #0008}
 #atualizar.on{display:flex}#atualizar span{flex:1}#atualizar button{min-height:44px}
+/* com o aviso aberto durante o treino, a barra fixa (relógio + Finalizar) desce para não ficar escondida atrás dele */
+body:has(#atualizar.on) .bar{top:calc(max(10px,env(safe-area-inset-top,0px)) + 64px)}

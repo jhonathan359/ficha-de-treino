@@ -180,6 +180,11 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     await p.click('.lib button[data-e=crucifixo]');await p.waitForSelector('#modal.on .vid');
     ok(await p.locator('#modal a[href^="javascript"]').count()===0,'link salvo sem https não vira link clicável');
     await p.click('#mbx [data-a=m-x]');
+    // salvar vídeo redesenha a tela com o modal aberto: ao fechar, o foco volta para o exercício certo
+    await p.focus('.lib button[data-e=rosca-direta]');await p.keyboard.press('Enter');await p.waitForSelector('#modal.on #vurl');
+    await p.fill('#vurl','https://youtu.be/dQw4w9WgXcQ');await p.press('#vurl','Enter');await p.waitForSelector('#modal .yt-capa');
+    await p.keyboard.press('Escape');
+    ok(await p.evaluate(()=>document.activeElement.dataset.e==='rosca-direta'),'depois de salvar vídeo, o foco volta para o exercício');
     const largura=await p.evaluate(()=>document.documentElement.scrollWidth);
     ok(largura<=390,'sem rolagem horizontal em 390px');
 

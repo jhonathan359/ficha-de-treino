@@ -1,21 +1,31 @@
 // Service worker da Ficha de treino.
 // Suba VERSAO sempre que mudar a lista do app shell ou a lógica daqui:
 // o SW novo instala, o app mostra "Nova versão disponível" e os caches antigos são apagados no activate.
-const VERSAO = 'v1';
+const VERSAO = 'v2';
 const SHELL = `ficha-shell-${VERSAO}`;   // index, css, js, manifest, ícones (stale-while-revalidate)
 const ASSETS = `ficha-assets-${VERSAO}`; // tudo em assets/ (cache-first)
 const FONTES = `ficha-fontes-${VERSAO}`; // Google Fonts (stale-while-revalidate)
 
 const PRECACHE = [
   './', './index.html', './css/app.css',
-  './js/app.js', './js/dados.js', './js/pwa.js',
-  './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'
+  './js/app.js', './js/dados.js', './js/midia.js', './js/video.js', './js/pwa.js',
+  './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png', './icons/icon.svg', './icons/favicon-32.png'
 ];
+// Ilustrações (assets/exercicios/<id>/0.svg e 1.svg, ~650 KB no total): baixadas na instalação para a
+// animação funcionar offline mesmo em exercício nunca aberto. Falha numa delas não impede a instalação.
+// Criou pasta nova em assets/exercicios? Inclua aqui (tests/pwa.cjs confere).
+const ILUSTRACOES = ['abd-infra', 'afundo', 'agachamento', 'barra-fixa', 'crossover', 'crucifixo', 'desenvolvimento', 'elevacao-lat',
+  'extensora', 'flexao', 'flexora', 'leg-press', 'mergulho', 'panturrilha', 'prancha', 'remada-baixa', 'remada-curvada', 'rosca-alt',
+  'rosca-direta', 'rosca-martelo', 'stiff', 'supino', 'supino-incl-h', 'terra', 'triceps-frances', 'triceps-polia'];
 const HOSTS_FONTES = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const BASE = new URL('./', self.location).href; // respeita o subcaminho do GitHub Pages
 
 self.addEventListener('install', ev => {
-  ev.waitUntil(caches.open(SHELL).then(c => c.addAll(PRECACHE.map(u => new Request(u, { cache: 'reload' })))));
+  ev.waitUntil(Promise.all([
+    caches.open(SHELL).then(c => c.addAll(PRECACHE.map(u => new Request(u, { cache: 'reload' })))),
+    caches.open(ASSETS).then(c => Promise.allSettled(ILUSTRACOES.flatMap(id => [0, 1].map(n => c.add(`./assets/exercicios/${id}/${n}.svg`)))))
+  ]));
   // Não chama skipWaiting aqui: quem decide é a pessoa, pelo aviso "atualizar".
 });
 

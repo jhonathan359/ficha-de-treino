@@ -14,8 +14,22 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
   // Wake Lock simulado para contar pedidos e liberações.
   await ctx.addInitScript(()=>{window.__trava={pedidos:0,soltas:0};Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{__trava.pedidos++;const t=new EventTarget();t.release=async()=>{__trava.soltas++;t.dispatchEvent(new Event('release'))};return t}}})});
   const p=await ctx.newPage();
-  const erros=[];p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/fonts\.g|ERR_INTERNET_DISCONNECTED/.test(m.text())&&erros.push(m.text()));
+  const erros=[];p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/fonts\.g|ERR_INTERNET_DISCONNECTED/.test(m.text()+(m.location().url||''))&&erros.push(m.text()+' '+(m.location().url||'')));
   try{
+    // Primeira visita: o SW instala com a página já aberta (módulos carregados antes dele).
+    // Sem recarregar online, a próxima abertura offline tem que funcionar: todo módulo de js/ precisa estar no PRECACHE.
+    {const c0=await b.newContext({viewport:{width:360,height:740},deviceScaleFactor:1});const p0=await c0.newPage();
+      await p0.goto(base+'#hoje');await p0.waitForSelector('[data-a=pick]');
+      await p0.evaluate(async()=>{const r=await navigator.serviceWorker.ready;if(r.active.state!=='activated')await new Promise(ok=>r.active.addEventListener('statechange',ok))});
+      await c0.setOffline(true);await p0.reload();
+      ok(await p0.waitForSelector('[data-a=pick]',{timeout:5000}).then(()=>true,()=>false),'abre offline logo depois da primeira visita (sem recarregar online antes)');
+      await c0.close();}
+    const swTxt=fs.readFileSync(__dirname+'/../sw.js','utf8');
+    const modulos=fs.readdirSync(__dirname+'/../js').filter(f=>f.endsWith('.js'));
+    ok(modulos.every(f=>swTxt.includes("'./js/"+f+"'")),'todo arquivo de js/ está no PRECACHE ('+modulos.join(', ')+')');
+    const pastas=fs.readdirSync(__dirname+'/../assets/exercicios',{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name);
+    ok(pastas.every(id=>swTxt.includes("'"+id+"'")),'toda ilustração de assets/exercicios está na lista do SW');
+
     // Manifest
     await p.goto(base+'#hoje');await p.waitForSelector('[data-a=pick]');
     const href=await p.getAttribute('link[rel=manifest]','href');
@@ -36,7 +50,18 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
     await ctx.setOffline(true);
     await p.reload();await p.waitForSelector('[data-a=pick]');
     ok(true,'app abre sem internet');
-    await ctx.setOffline(false);
+    // modal de um exercício nunca aberto: a ilustração já veio na instalação
+    await p.goto(base+'#exercicios');await p.waitForSelector('.lib button');
+    await p.click('.lib button[data-e=agachamento]');await p.waitForSelector('#modal.on .anim-g');
+    await p.waitForFunction(()=>{const i=document.querySelector('#modal .anim-g img.q1');return i&&i.complete});
+    ok(await p.evaluate(()=>!document.querySelector('#modal .anim-g').classList.contains('falhou')&&[...document.querySelectorAll('#modal .anim-g img.q')].every(i=>i.naturalWidth>0)),'animação do exercício funciona offline');
+    await p.keyboard.press('Escape');
+    await p.goto(base+'#hoje');await p.waitForSelector('[data-a=pick]');
+    await p.click('[data-a=pick][data-p=C]');await p.click('[data-a=start]');await p.waitForSelector('#w-0-0');
+    await p.waitForFunction(()=>{const i=document.querySelector('.ex[data-ix="0"] .ex-mini img.q0');return i&&i.complete});
+    ok(await p.evaluate(()=>document.querySelector('.ex[data-ix="0"] .ex-mini img.q0').naturalWidth>0),'treino começa offline com a miniatura do exercício');
+    await p.click('[data-a=cancel]');await p.click('[data-a=ask-ok]');
+    await ctx.setOffline(false);await p.evaluate(()=>{__trava.pedidos=0;__trava.soltas=0});
 
     // Tela ligada durante o treino
     await p.click('[data-a=pick][data-p=A]');await p.click('[data-a=start]');await p.waitForSelector('#w-0-0');
@@ -70,6 +95,7 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
       await p.setInputFiles('#bk-arq',{name:nome,mimeType:'application/json',buffer:Buffer.from(txt)});
       await p.waitForSelector('#modal.on');
       ok(/Não deu para importar/.test(await p.textContent('#mbx')),'erro ao importar '+nome);
+      ok(await p.locator('#mbx[role=dialog][aria-modal=true]').count()===1&&await p.evaluate(()=>document.querySelector('.wrap').inert),'modal do backup é um diálogo com o fundo inerte');
       await p.click('#mbx [data-a=m-x]');
       ok(await p.evaluate(()=>localStorage.getItem('ficha.v1'))===antes,'dados intactos após '+nome);
     }
@@ -97,10 +123,19 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
     await p.evaluate(async()=>(await navigator.serviceWorker.getRegistration()).update());
     await p.waitForSelector('#atualizar.on');
     ok(/Nova versão disponível/.test(await p.textContent('#atualizar')),'aviso de nova versão');
+    // aviso durante o treino não cobre a barra com o relógio e o Finalizar
+    await p.goto(base+'#hoje');await p.waitForSelector('[data-a=pick]');
+    await p.click('[data-a=pick][data-p=X]');await p.click('[data-a=start]');await p.waitForSelector('.bar');
+    await p.evaluate(()=>scrollTo(0,600));await p.waitForTimeout(100);
+    const [ra,rb]=await p.evaluate(()=>['#atualizar','.bar'].map(s=>document.querySelector(s).getBoundingClientRect().toJSON()));
+    ok(ra.bottom<=rb.top,'aviso de versão não cobre a barra do treino ('+Math.round(ra.bottom)+' ≤ '+Math.round(rb.top)+')');
+    await p.click('[data-a=cancel]');await p.click('[data-a=ask-ok]');
+    await p.goto(base+'#progresso');await p.waitForSelector('#backup');
     await Promise.all([p.waitForEvent('load'),p.click('[data-a=sw-atualizar]')]);
     await p.waitForSelector('#backup');
     const caches=await p.evaluate(()=>caches.keys());
-    ok(caches.some(k=>k.endsWith('teste-2'))&&!caches.some(k=>k.endsWith('-v1')),'atualizar troca a versão e limpa caches antigos ('+caches.join(', ')+')');
+    const versao=fs.readFileSync(__dirname+'/../sw.js','utf8').match(/const VERSAO = '([^']*)'/)[1];
+    ok(caches.some(k=>k.endsWith('teste-2'))&&!caches.some(k=>k.endsWith('-'+versao)),'atualizar troca a versão e limpa caches antigos ('+caches.join(', ')+')');
     ok(await p.locator('details.hs').count()===3,'dados intactos depois de atualizar');
 
     ok(erros.length===0,'sem erros de console ('+erros.join(' | ')+')');

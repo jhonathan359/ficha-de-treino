@@ -1,6 +1,6 @@
 import {MUS,DIAS,LIB,it,DEF} from './dados.js';
 import {midiaModal,miniatura,blocoVideo,ligarMidia,salvarVideo} from './midia.js';
-import {telaLigada,backupCard} from './pwa.js';
+import {telaLigada,backupCard,ligarPwa} from './pwa.js';
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -42,7 +42,7 @@ const vidUrl=x=>{const u=R.videos[x.id]||x.v;return u&&/^https:\/\//.test(u)?u:'
 
 function toast(t,undo){const el=$('#toast');el.innerHTML=`<span>${esc(t)}</span>${undo?'<button data-a="undo">Desfazer</button>':''}`;toast.u=undo||null;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>{el.classList.remove('on');toast.u=null},undo?5000:2600)}
 const sr=t=>{const el=$('#sr');if(el){el.textContent='';setTimeout(()=>el.textContent=t,50)}};
-const fora=()=>[document.querySelector('.wrap'),document.querySelector('nav'),$('#rest'),$('#toast')];
+const fora=()=>[document.querySelector('.wrap'),document.querySelector('nav'),$('#rest'),$('#toast'),$('#atualizar')];
 function modal(html){
  const m=$('#modal'),bx=$('#mbx');if(!m.classList.contains('on')){modal.ret=document.activeElement;modal.retK=fkey(modal.ret)}
  bx.innerHTML=html;bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');
@@ -403,6 +403,7 @@ function start(data){
  active=(data&&data.active)||lsGet(LSA);telaLigada(!!active);
  window.claude?.hot?.snapshot?.(()=>({active}));
  ligarMidia({R:()=>R,saveR,render,toast,info,exById});
+ ligarPwa({modal,fechar:closeM,aviso:t=>toast(t)});
  route();cloud();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

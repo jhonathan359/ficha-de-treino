@@ -6,13 +6,19 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const LS = 'ficha.v1';
 const FORMATO = 'ficha-de-treino', VERSAO_BACKUP = 1;
 
-function aviso(t) {
-  const el = $('#toast'); if (!el) return;
-  el.textContent = t; el.classList.add('on');
-  clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('on'), 2600);
-}
-function modal(html) { $('#mbx').innerHTML = html; $('#modal').classList.add('on'); const f = $('#mbx').querySelector('button,input,textarea'); f && f.focus(); }
-const fechar = () => $('#modal').classList.remove('on');
+// Por padrão usa versões simples de aviso/modal; o app.js liga as dele (ligarPwa),
+// que têm role="dialog", foco preso e devolvido, fundo inerte e o toast com Desfazer.
+const ui = {
+  aviso(t) {
+    const el = $('#toast'); if (!el) return;
+    el.textContent = t; el.classList.add('on');
+    clearTimeout(ui.t); ui.t = setTimeout(() => el.classList.remove('on'), 2600);
+  },
+  modal(html) { $('#mbx').innerHTML = html; $('#modal').classList.add('on'); const f = $('#mbx').querySelector('button,input,textarea'); f && f.focus(); },
+  fechar() { $('#modal').classList.remove('on'); }
+};
+export function ligarPwa(o) { Object.assign(ui, o); }
+const aviso = t => ui.aviso(t), modal = html => ui.modal(html), fechar = () => ui.fechar();
 
 /* ---------- service worker ---------- */
 let atualizando = false;
@@ -99,7 +105,10 @@ export function validarBackup(obj) {
       && s.items.every(i => eObj(i) && typeof i.ex === 'string' && Array.isArray(i.sets) && i.sets.every(t => eObj(t) && typeof t.w === 'number' && typeof t.r === 'number'));
     if (!ok) erro(`o treino nº ${n + 1} está com formato estranho.`);
   });
-  const R2 = { plans: R.plans, week: Array.isArray(R.week) ? R.week : [null, null, null, null, null, null, null], videos: eObj(R.videos) ? R.videos : {}, custom: Array.isArray(R.custom) ? R.custom : [] };
+  // vídeos só com link https e exercícios próprios com id e nome em texto (o resto seria ignorado ou quebraria a tela)
+  const videos = eObj(R.videos) ? Object.fromEntries(Object.entries(R.videos).filter(([, v]) => typeof v === 'string' && /^https:\/\//i.test(v))) : {};
+  const custom = Array.isArray(R.custom) ? R.custom.filter(x => eObj(x) && typeof x.id === 'string' && typeof x.n === 'string') : [];
+  const R2 = { plans: R.plans, week: Array.isArray(R.week) ? R.week : [null, null, null, null, null, null, null], videos, custom };
   return { R: R2, S: S.slice().sort((a, b) => b.start - a.start), data: typeof obj.exportadoEm === 'string' ? obj.exportadoEm : null };
 }
 
