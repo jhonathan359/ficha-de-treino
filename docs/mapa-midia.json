@@ -1,0 +1,646 @@
+{
+  "supino": {
+    "fedb_id": "Barbell_Bench_Press_-_Medium_Grip",
+    "fedb_nome": "Barbell Bench Press - Medium Grip",
+    "equipamento": "barbell",
+    "musculos": [
+      "chest"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Barbell_Bench_Press_-_Medium_Grip/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0042",
+      "nome": "bench-press",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0042-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0042-tension.svg"
+      ]
+    }
+  },
+  "supino-incl-h": {
+    "fedb_id": "Incline_Dumbbell_Press",
+    "fedb_nome": "Incline Dumbbell Press",
+    "equipamento": "dumbbell",
+    "musculos": [
+      "chest"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Incline_Dumbbell_Press/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Incline_Dumbbell_Press/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0061",
+      "nome": "dumbbell-incline-bench-press",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0061-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0061-tension.svg"
+      ]
+    }
+  },
+  "crucifixo": {
+    "fedb_id": "Dumbbell_Flyes",
+    "fedb_nome": "Dumbbell Flyes",
+    "equipamento": "dumbbell",
+    "musculos": [
+      "chest"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Dumbbell_Flyes/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Dumbbell_Flyes/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0056",
+      "nome": "dumbbell-flys",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0056-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0056-tension.svg"
+      ]
+    }
+  },
+  "crossover": {
+    "fedb_id": "Cable_Crossover",
+    "fedb_nome": "Cable Crossover",
+    "equipamento": "cable",
+    "musculos": [
+      "chest"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Cable_Crossover/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Cable_Crossover/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0048",
+      "nome": "cable-crossover",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0048-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0048-tension.svg"
+      ]
+    }
+  },
+  "flexao": {
+    "fedb_id": "Pushups",
+    "fedb_nome": "Pushups",
+    "equipamento": "body only",
+    "musculos": [
+      "chest"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Pushups/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Pushups/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0077",
+      "nome": "push-ups",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0077-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0077-tension.svg"
+      ]
+    }
+  },
+  "puxada": {
+    "fedb_id": "Wide-Grip_Lat_Pulldown",
+    "fedb_nome": "Wide-Grip Lat Pulldown",
+    "equipamento": "cable",
+    "musculos": [
+      "lats"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Wide-Grip_Lat_Pulldown/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Wide-Grip_Lat_Pulldown/1.jpg"
+    ],
+    "fedb_confianca": "exato (pegada aberta)",
+    "everkinetic": {
+      "id": null,
+      "confianca": "sem imagem (0097 wide-grip-lat-pull-down existe mas sem SVG)",
+      "imagens": []
+    }
+  },
+  "remada-curvada": {
+    "fedb_id": "Bent_Over_Barbell_Row",
+    "fedb_nome": "Bent Over Barbell Row",
+    "equipamento": "barbell",
+    "musculos": [
+      "middle back"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Bent_Over_Barbell_Row/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Bent_Over_Barbell_Row/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0026",
+      "nome": "reverse-grips-bent-over-barbell-rows",
+      "confianca": "aproximado: pegada supinada",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0026-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0026-tension.svg"
+      ]
+    }
+  },
+  "remada-baixa": {
+    "fedb_id": "Seated_Cable_Rows",
+    "fedb_nome": "Seated Cable Rows",
+    "equipamento": "cable",
+    "musculos": [
+      "middle back"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Seated_Cable_Rows/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Seated_Cable_Rows/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0025",
+      "nome": "seated-cable-rows",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0025-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0025-tension.svg"
+      ]
+    }
+  },
+  "remada-unil": {
+    "fedb_id": "One-Arm_Dumbbell_Row",
+    "fedb_nome": "One-Arm Dumbbell Row",
+    "equipamento": "dumbbell",
+    "musculos": [
+      "middle back"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/One-Arm_Dumbbell_Row/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/One-Arm_Dumbbell_Row/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": null,
+      "confianca": "não existe",
+      "imagens": []
+    }
+  },
+  "barra-fixa": {
+    "fedb_id": "Pullups",
+    "fedb_nome": "Pullups",
+    "equipamento": "body only",
+    "musculos": [
+      "lats"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Pullups/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Pullups/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0087",
+      "nome": "pull-ups",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0087-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0087-tension.svg"
+      ]
+    }
+  },
+  "terra": {
+    "fedb_id": "Barbell_Deadlift",
+    "fedb_nome": "Barbell Deadlift",
+    "equipamento": "barbell",
+    "musculos": [
+      "lower back"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Barbell_Deadlift/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Barbell_Deadlift/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0099",
+      "nome": "barbell-dead-lifts",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0099-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0099-tension.svg"
+      ]
+    }
+  },
+  "desenvolvimento": {
+    "fedb_id": "Dumbbell_Shoulder_Press",
+    "fedb_nome": "Dumbbell Shoulder Press",
+    "equipamento": "dumbbell",
+    "musculos": [
+      "shoulders"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Dumbbell_Shoulder_Press/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Dumbbell_Shoulder_Press/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0038",
+      "nome": "one-arm-dumbbell-shoulder-press",
+      "confianca": "aproximado: unilateral (0012 sem SVG)",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0038-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0038-tension.svg"
+      ]
+    }
+  },
+  "elevacao-lat": {
+    "fedb_id": "Side_Lateral_Raise",
+    "fedb_nome": "Side Lateral Raise",
+    "equipamento": "dumbbell",
+    "musculos": [
+      "shoulders"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Side_Lateral_Raise/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Side_Lateral_Raise/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0018",
+      "nome": "lateral-dumbbell-raises",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0018-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0018-tension.svg"
+      ]
+    }
+  },
+  "face-pull": {
+    "fedb_id": "Face_Pull",
+    "fedb_nome": "Face Pull",
+    "equipamento": "cable",
+    "musculos": [
+      "shoulders"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Face_Pull/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Face_Pull/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": null,
+      "confianca": "não existe",
+      "imagens": []
+    }
+  },
+  "rosca-direta": {
+    "fedb_id": "Barbell_Curl",
+    "fedb_nome": "Barbell Curl",
+    "equipamento": "barbell",
+    "musculos": [
+      "biceps"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Barbell_Curl/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Barbell_Curl/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0211",
+      "nome": "biceps-curls-with-barbell",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0211-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0211-tension.svg"
+      ]
+    }
+  },
+  "rosca-alt": {
+    "fedb_id": "Dumbbell_Alternate_Bicep_Curl",
+    "fedb_nome": "Dumbbell Alternate Bicep Curl",
+    "equipamento": "dumbbell",
+    "musculos": [
+      "biceps"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Dumbbell_Alternate_Bicep_Curl/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Dumbbell_Alternate_Bicep_Curl/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0223",
+      "nome": "alternating-biceps-curl-with-dumbbell",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0223-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0223-tension.svg"
+      ]
+    }
+  },
+  "rosca-martelo": {
+    "fedb_id": "Hammer_Curls",
+    "fedb_nome": "Hammer Curls",
+    "equipamento": "dumbbell",
+    "musculos": [
+      "biceps"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Hammer_Curls/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Hammer_Curls/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0227",
+      "nome": "biceps-hammer-curl-with-dumbbell",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0227-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0227-tension.svg"
+      ]
+    }
+  },
+  "triceps-polia": {
+    "fedb_id": "Triceps_Pushdown_-_Rope_Attachment",
+    "fedb_nome": "Triceps Pushdown - Rope Attachment",
+    "equipamento": "cable",
+    "musculos": [
+      "triceps"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Triceps_Pushdown_-_Rope_Attachment/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Triceps_Pushdown_-_Rope_Attachment/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0206",
+      "nome": "triceps-pushdown-with-rope-and-cable",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0206-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0206-tension.svg"
+      ]
+    }
+  },
+  "triceps-frances": {
+    "fedb_id": "Seated_Triceps_Press",
+    "fedb_nome": "Seated Triceps Press",
+    "equipamento": "dumbbell",
+    "musculos": [
+      "triceps"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Seated_Triceps_Press/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Seated_Triceps_Press/1.jpg"
+    ],
+    "fedb_confianca": "aproximado: seated triceps press (halter com as 2 mãos acima da cabeça)",
+    "everkinetic": {
+      "id": "0194",
+      "nome": "seated-triceps-press-with-dumbbell",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0194-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0194-tension.svg"
+      ]
+    }
+  },
+  "mergulho": {
+    "fedb_id": "Dips_-_Triceps_Version",
+    "fedb_nome": "Dips - Triceps Version",
+    "equipamento": "body only",
+    "musculos": [
+      "triceps"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Dips_-_Triceps_Version/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Dips_-_Triceps_Version/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0172",
+      "nome": "tricep-dips-using-body-weight",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0172-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0172-tension.svg"
+      ]
+    }
+  },
+  "agachamento": {
+    "fedb_id": "Barbell_Full_Squat",
+    "fedb_nome": "Barbell Full Squat",
+    "equipamento": "barbell",
+    "musculos": [
+      "quadriceps"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Barbell_Full_Squat/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Barbell_Full_Squat/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0122",
+      "nome": "barbell-squat",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0122-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0122-tension.svg"
+      ]
+    }
+  },
+  "leg-press": {
+    "fedb_id": "Leg_Press",
+    "fedb_nome": "Leg Press",
+    "equipamento": "machine",
+    "musculos": [
+      "quadriceps"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Leg_Press/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Leg_Press/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0127",
+      "nome": "leg-press",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0127-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0127-tension.svg"
+      ]
+    }
+  },
+  "extensora": {
+    "fedb_id": "Leg_Extensions",
+    "fedb_nome": "Leg Extensions",
+    "equipamento": "machine",
+    "musculos": [
+      "quadriceps"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Leg_Extensions/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Leg_Extensions/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0142",
+      "nome": "leg-extensions",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0142-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0142-tension.svg"
+      ]
+    }
+  },
+  "flexora": {
+    "fedb_id": "Lying_Leg_Curls",
+    "fedb_nome": "Lying Leg Curls",
+    "equipamento": "machine",
+    "musculos": [
+      "hamstrings"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Lying_Leg_Curls/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Lying_Leg_Curls/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0117",
+      "nome": "lying-leg-curl-machine",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0117-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0117-tension.svg"
+      ]
+    }
+  },
+  "stiff": {
+    "fedb_id": "Stiff-Legged_Barbell_Deadlift",
+    "fedb_nome": "Stiff-Legged Barbell Deadlift",
+    "equipamento": "barbell",
+    "musculos": [
+      "hamstrings"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Stiff-Legged_Barbell_Deadlift/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Stiff-Legged_Barbell_Deadlift/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0118",
+      "nome": "romanian-dead-lift",
+      "confianca": "aproximado: romanian deadlift",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0118-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0118-tension.svg"
+      ]
+    }
+  },
+  "afundo": {
+    "fedb_id": "Dumbbell_Lunges",
+    "fedb_nome": "Dumbbell Lunges",
+    "equipamento": "dumbbell",
+    "musculos": [
+      "quadriceps"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Dumbbell_Lunges/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Dumbbell_Lunges/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0115",
+      "nome": "dumbbell-lunges",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0115-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0115-tension.svg"
+      ]
+    }
+  },
+  "hip-thrust": {
+    "fedb_id": "Barbell_Hip_Thrust",
+    "fedb_nome": "Barbell Hip Thrust",
+    "equipamento": "barbell",
+    "musculos": [
+      "glutes"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Barbell_Hip_Thrust/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Barbell_Hip_Thrust/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": null,
+      "confianca": "não existe",
+      "imagens": []
+    }
+  },
+  "panturrilha": {
+    "fedb_id": "Standing_Calf_Raises",
+    "fedb_nome": "Standing Calf Raises",
+    "equipamento": "machine",
+    "musculos": [
+      "calves"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Standing_Calf_Raises/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Standing_Calf_Raises/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0282",
+      "nome": "standing-calf-raises-using-machine",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0282-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0282-tension.svg"
+      ]
+    }
+  },
+  "prancha": {
+    "fedb_id": "Plank",
+    "fedb_nome": "Plank",
+    "equipamento": "body only",
+    "musculos": [
+      "abdominals"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Plank/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Plank/1.jpg"
+    ],
+    "fedb_confianca": "exato",
+    "everkinetic": {
+      "id": "0113",
+      "nome": "side-plank",
+      "confianca": "aproximado: prancha lateral",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0113-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0113-tension.svg"
+      ]
+    }
+  },
+  "abd-infra": {
+    "fedb_id": "Flat_Bench_Lying_Leg_Raise",
+    "fedb_nome": "Flat Bench Lying Leg Raise",
+    "equipamento": "body only",
+    "musculos": [
+      "abdominals"
+    ],
+    "imagens": [
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Flat_Bench_Lying_Leg_Raise/0.jpg",
+      "https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/Flat_Bench_Lying_Leg_Raise/1.jpg"
+    ],
+    "fedb_confianca": "exato (elevação de pernas deitado no banco)",
+    "everkinetic": {
+      "id": "0021",
+      "nome": "flat-bench-leg-raises",
+      "confianca": "exato",
+      "imagens": [
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0021-relaxation.svg",
+        "https://raw.githubusercontent.com/everkinetic/data/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0021-tension.svg"
+      ]
+    }
+  }
+}

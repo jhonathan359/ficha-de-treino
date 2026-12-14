@@ -1,0 +1,20 @@
+# Ficha de treino — guia para agentes
+
+App web (PT-BR) de acompanhamento de academia. Sem build: HTML + CSS + ES modules servidos estáticos (GitHub Pages).
+
+## Estrutura
+- `index.html` — casca da página (nav, modal, timer).
+- `css/app.css` — estilos. Identidade: fundo escuro `#111214`, laranja `#ff5a1f`, títulos Barlow Condensed, texto Barlow.
+- `js/dados.js` — biblioteca de exercícios (`LIB`), músculos, dias e rotina padrão ABC (`DEF`).
+- `js/app.js` — estado, telas (`vHoje`, `vAtivo`, `vSemana`, `vLib`, `vProg`), ações (delegação por `data-a`/`data-f`) e armazenamento.
+- `tests/smoke.cjs` — teste ponta a ponta com Playwright. `npm test`.
+- `docs/` — pesquisa, backlog e relatórios de QA/UX.
+
+## Regras
+- Texto da interface em português do Brasil, informal e direto.
+- Dados do usuário ficam em `localStorage` (`ficha.v1` e `ficha.ativo`). Nunca quebre dados já salvos: mantenha chaves e ids ou converta.
+- Todo texto vindo de dados passa por `esc()` antes de virar HTML.
+- Alvos de toque ≥ 44px, inputs com fonte 16px, animações desligadas em `prefers-reduced-motion`.
+- Mídia de terceiros só com licença confirmada e crédito visível (ver `docs/pesquisa-e-backlog.md`).
+- Toda mudança entra por branch + PR com o template preenchido; a CI roda `npm test`.
+- Novo fluxo importante ⇒ adicione um passo em `tests/smoke.cjs`.
