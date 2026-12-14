@@ -23,9 +23,10 @@
   <div class="top"><h1 id="ttl">Ficha de treino</h1><span class="sync" id="sync">Salvando neste aparelho</span></div>
   <main id="app"><p class="mu">Carregando sua ficha…</p></main>
 </div>
-<div id="rest" role="status" aria-live="polite"><span>Descanso</span><b id="rt">0:00</b><span class="sp"></span><button class="sm" data-a="rest-15">−15s</button><button class="sm" data-a="rest+15">+15s</button><button class="sm" data-a="rest-x">Pular</button><i class="pg" id="rpg"></i></div>
+<div id="rest" role="timer" aria-label="Descanso"><span class="rl">Descanso</span><b id="rt">0:00</b><span class="sp"></span><button class="sm" data-a="rest-15" aria-label="Menos 15 segundos">−15s</button><button class="sm" data-a="rest+15" aria-label="Mais 15 segundos">+15s</button><button class="sm" data-a="rest-x">Pular</button><i class="pg" id="rpg"></i></div>
+<div id="sr" class="sr" role="status" aria-live="polite"></div>
 <div id="modal"><div class="bx" id="mbx"></div></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <nav>
   <a href="#hoje" data-v="hoje"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treino</a>
   <a href="#semana" data-v="semana"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semana</a>
