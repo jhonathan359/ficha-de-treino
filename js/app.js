@@ -1,4 +1,5 @@
 import {MUS,DIAS,LIB,it,DEF} from './dados.js';
+import {midiaModal,miniatura,blocoVideo,ligarMidia,salvarVideo} from './midia.js';
 import {telaLigada,backupCard} from './pwa.js';
 {
 const $=s=>document.querySelector(s);
@@ -143,7 +144,7 @@ function vAtivo(){
  const a=active,pg=progresso(),cur=cursor();
  return `<div class="bar"><div class="bl"><div class="bt"><span class="clock" id="clk">0:00</span><span class="lab bn">${esc(a.name)}</span></div><div class="lab" id="bpg">${pg.txt}</div></div><button class="pri" data-a="finish">Finalizar</button><i class="bpg" style="width:${pg.pct}%"></i></div>
  ${a.items.map((i,ix)=>{const x=exById(i.ex);const prev=lastFor(i.ex)||[];return`<div class="card ex" data-ix="${ix}">
-  <div class="row"><h3><button data-a="info" data-e="${esc(i.ex)}">${esc(x.n)}</button></h3><span class="sp"></span><a class="sm-t" href="${esc(vidUrl(x))}" target="_blank" rel="noopener">Vídeo</a></div>
+  <div class="row"><button class="ex-mini" data-a="info" data-e="${esc(i.ex)}" aria-label="Ver execução de ${esc(x.n)}">${miniatura(x,true)}</button><h3><button data-a="info" data-e="${esc(i.ex)}">${esc(x.n)}</button></h3><span class="sp"></span><a class="sm-t" href="${esc(vidUrl(x))}" target="_blank" rel="noopener">Vídeo</a></div>
   <div class="mu sm-t">${esc(x.m)} · meta ${i.target}×${esc(i.reps)} · descanso ${i.rest}s</div>
   <div class="sug">${esc(suggest(i.ex,i.reps))}</div>
   ${setRows(i,ix,prev,cur)}
@@ -169,7 +170,7 @@ function vLib(){
  const xs=allEx().filter(x=>!x.del&&(libM==='Todos'||x.m===libM)&&ql.every(w=>fold(x.n+' '+x.m+' '+x.eq).includes(w)));
  return `<div class="card"><label class="lab" for="libq">Buscar exercício</label><input id="libq" data-f="libq" value="${esc(libQ)}" placeholder="Ex.: supino, remada, agachamento">
  <div class="chips" style="margin-top:10px">${['Todos'].concat(MUS).map(m=>`<button data-a="libm" data-m="${esc(m)}" class="${m===libM?'on':''}">${esc(m)}</button>`).join('')}</div></div>
- <div class="lib">${xs.map(x=>`<button data-a="info" data-e="${esc(x.id)}"><b>${esc(x.n)}</b><small>${esc(x.m)} · ${esc(x.eq)}${R.videos[x.id]?' · vídeo salvo':''}</small></button>`).join('')||'<div class="empty">Nada com esse nome.</div>'}</div>
+ <div class="lib">${xs.map(x=>`<button data-a="info" data-e="${esc(x.id)}">${miniatura(x,false)}<b>${esc(x.n)}</b><small>${esc(x.m)} · ${esc(x.eq)}${R.videos[x.id]?' · vídeo salvo':''}</small></button>`).join('')||'<div class="empty">Nada com esse nome.</div>'}</div>
  <button style="margin-top:14px" data-a="new-ex">+ Criar exercício próprio</button>`;
 }
 function vProg(){
@@ -217,12 +218,11 @@ function serie(ex){
 function info(id){
  const x=exById(id);
  modal(`<div class="row"><h2 class="sp">${esc(x.n)}</h2><button class="gh" data-a="m-x" aria-label="Fechar">Fechar</button></div>
+ ${midiaModal(x)}
  <div style="margin-top:6px"><span class="tag">${esc(x.m)}</span><span class="tag">${esc(x.eq)}</span></div>
  ${x.s&&x.s.length?`<h3 style="margin-top:16px">Como fazer</h3><ol>${x.s.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}
  ${x.e&&x.e.length?`<h3>Erros comuns</h3><ul>${x.e.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
- <p><a href="${esc(vidUrl(x))}" target="_blank" rel="noopener">${R.videos[x.id]?'Abrir seu vídeo salvo':'Ver vídeos de execução no YouTube'}</a></p>
- <label class="lab" for="vurl">Link do vídeo que você prefere (do seu professor, por exemplo)</label>
- <div class="row"><input id="vurl" class="sp" value="${esc(R.videos[x.id]||'')}" placeholder="https://…"><button data-a="save-v" data-e="${esc(x.id)}">Salvar</button></div>
+ ${blocoVideo(x,R.videos[x.id])}
  ${x.id.startsWith('c-')?`<button class="gh" style="margin-top:12px" data-a="del-ex" data-e="${esc(x.id)}">Excluir exercício</button>`:''}`);
 }
 
@@ -326,7 +326,7 @@ document.addEventListener('click',ev=>{
  case'rest+15':if(rest){rest.end+=15000;rest.total+=15;saveA();tickRest()}break;
  case'rest-x':stopRest();break;
  case'libm':libM=b.dataset.m;render();break;
- case'save-v':{const u=$('#vurl').value.trim();if(u&&!/^https:\/\//.test(u)){toast('O link precisa começar com https://');break}if(u)R.videos[b.dataset.e]=u;else delete R.videos[b.dataset.e];saveR();closeM();toast('Vídeo salvo');render();break}
+ case'save-v':salvarVideo(b.dataset.e);break;
  case'new-ex':modal(`<h2>Novo exercício</h2><label class="lab" for="nn">Nome</label><input id="nn" placeholder="Ex.: Pulldown com corda"><label class="lab" for="nm" style="display:block;margin-top:10px">Músculo</label><select id="nm">${MUS.map(m=>`<option>${esc(m)}</option>`).join('')}</select><label class="lab" for="nq" style="display:block;margin-top:10px">Equipamento</label><input id="nq" placeholder="Polia, halteres, máquina…"><label class="lab" for="ns" style="display:block;margin-top:10px">Passo a passo (um por linha)</label><textarea id="ns"></textarea><div class="row" style="margin-top:14px;justify-content:flex-end"><button data-a="m-x">Cancelar</button><button class="pri" data-a="save-ex">Criar</button></div>`);break;
  case'save-ex':{const n=$('#nn').value.trim();if(!n){toast('Dá um nome pro exercício');break}R.custom=R.custom||[];R.custom.push({id:'c-'+Date.now(),n,m:$('#nm').value,eq:$('#nq').value.trim()||'—',s:$('#ns').value.split('\n').map(s=>s.trim()).filter(Boolean),e:[]});saveR();closeM();render();toast('Exercício criado');break}
  case'del-ex':{const id=b.dataset.e,em=Object.keys(R.plans).filter(k=>R.plans[k].items.some(i=>i.ex===id));
@@ -402,6 +402,7 @@ function start(data){
  const loc=lsGet(LS);if(loc){if(loc.R)R=Object.assign({videos:{},custom:[]},loc.R);if(Array.isArray(loc.S))S=loc.S}
  active=(data&&data.active)||lsGet(LSA);telaLigada(!!active);
  window.claude?.hot?.snapshot?.(()=>({active}));
+ ligarMidia({R:()=>R,saveR,render,toast,info,exById});
  route();cloud();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

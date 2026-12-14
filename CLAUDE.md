@@ -6,6 +6,7 @@ App web (PT-BR) de acompanhamento de academia. Sem build: HTML + CSS + ES module
 - `index.html` — casca da página (nav, modal, timer).
 - `css/app.css` — estilos. Identidade: fundo escuro `#111214`, laranja `#ff5a1f`, títulos Barlow Condensed, texto Barlow.
 - `js/dados.js` — biblioteca de exercícios (`LIB`), músculos, dias e rotina padrão ABC (`DEF`).
+- `js/midia.js` — animação de execução (2 quadros, Everkinetic em `assets/exercicios/`, fotos remotas do free-exercise-db como fallback). `js/video.js` — player do YouTube (links em `R.videos`).
 - `js/app.js` — estado, telas (`vHoje`, `vAtivo`, `vSemana`, `vLib`, `vProg`), ações (delegação por `data-a`/`data-f`) e armazenamento.
 - `js/pwa.js` — registro do service worker, aviso de versão nova, tela ligada no treino (Wake Lock) e backup (exportar/importar).
 - `sw.js` + `manifest.webmanifest` + `icons/` — PWA. Mudou arquivo do app shell ou criou arquivo em `js/`? Inclua em `PRECACHE` e suba `VERSAO` no `sw.js`. `assets/` é cacheado sozinho (cache-first).
