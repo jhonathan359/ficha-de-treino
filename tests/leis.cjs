@@ -22,7 +22,7 @@ const opcoes=p=>p.evaluate(()=>[...document.querySelectorAll('#app button,#app a
   const srv=await servidor();const b=await chromium.launch();
   const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
   await ctx.route(u=>!u.href.startsWith(srv.url),r=>r.fulfill({status:200,body:''}));
-  const p=await ctx.newPage();const u=srv.url+'/index.html';
+  await require('./perfil.cjs')(ctx);const p=await ctx.newPage();const u=srv.url+'/index.html';
   const erros=[];p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&erros.push(m.text()));
   try{
     await p.goto(u+'#hoje');
@@ -82,12 +82,15 @@ const opcoes=p=>p.evaluate(()=>[...document.querySelectorAll('#app button,#app a
     await confere('Semana (ficha aberta)');
     await p.click('[data-p=A] [data-a=add-it]');
     ok(await p.locator('details.ficha[data-p=A][open]').count()===1,'ficha continua aberta depois de editar');
-    await p.click('nav a[data-v=exercicios]');await p.waitForSelector('.lib button');await confere('Exercícios');
+    await p.click('a.bt-lib');await p.waitForSelector('.lib button');await confere('Exercícios');
     ok(await p.locator('.chips').count()===0&&await p.locator('#libm').count()===1,'Exercícios: filtro de músculo num controle só');
     await p.selectOption('#libm','Pernas');
     const nPernas=await p.locator('.lib button:not([hidden])').count();
     ok(nPernas>=5&&nPernas<await p.locator('.lib button').count(),'filtro de músculo funciona ('+nPernas+')');
     await p.selectOption('#libm','Todos');
+    await p.click('nav a[data-v=coach]');await p.waitForSelector('#co-txt');await confere('Coach');
+    const env=await p.locator('#co-env').boundingBox();
+    ok(env.y>=H/2,'"Enviar" do coach na zona do polegar');
     await p.click('nav a[data-v=progresso]');await p.waitForSelector('#chart');
     await p.evaluate(()=>document.querySelectorAll('details.hs').forEach(d=>d.open=true));
     await confere('Progresso');

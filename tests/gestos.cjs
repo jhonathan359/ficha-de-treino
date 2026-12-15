@@ -29,7 +29,7 @@ const LER_GRUPO=t=>{const g=window.__as.find(a=>a.effect.pseudoElement==='::view
     const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true,...op});
     await ctx.route(u=>!u.href.startsWith(srv.url),r=>r.fulfill({status:200,body:''}));
     await ctx.addInitScript(ESPIAO);if(op.semVT)await ctx.addInitScript(()=>{delete Document.prototype.startViewTransition});
-    const p=await ctx.newPage();
+    await require('./perfil.cjs')(ctx);const p=await ctx.newPage();
     p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/fonts\.g/.test(m.text())&&erros.push(m.text()));
     const cdp=await ctx.newCDPSession(p);
     const toque=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:Math.round(x),y:Math.round(y)}]});

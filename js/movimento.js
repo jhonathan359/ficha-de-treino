@@ -198,7 +198,7 @@ document.addEventListener('click',ev=>{
  });
 },true);
 // Edições da Semana salvam sozinhas: o indicador do topo vira "✓ Salvo" e volta.
-const EDITA=['wday','iex','pname','isets','irest','ireps'];
+const EDITA=['wday','iex','pname','isets','irest','ireps','ikg','iinc','ism','rot'];
 document.addEventListener('change',ev=>{
  const f=ev.target.dataset&&ev.target.dataset.f;if(!EDITA.includes(f))return;
  const s=$('#sync');if(!s)return;

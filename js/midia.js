@@ -2,6 +2,7 @@
 // com fallback de fotos do free-exercise-db (carregadas por URL, não ficam no repo),
 // e o bloco do player do YouTube (js/video.js).
 import {blocoVideo,validarLink,iframe} from './video.js';
+import {temBoneco,boneco} from './anim.js';
 export {blocoVideo};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -43,7 +44,7 @@ const M={
  'abd-infra':[1,'Flat_Bench_Lying_Leg_Raise']
 };
 
-const fontes=id=>{const m=M[id];if(!m)return[];return(m[0]?['ilu']:[]).concat(m[1]?['foto']:[])};
+const fontes=id=>{const m=M[id];if(!m)return temBoneco(id)?['anim']:[];return(m[0]?['ilu']:[]).concat(m[1]?['foto']:[])};
 const quadros=(id,f)=>f==='ilu'?[0,1].map(n=>`assets/exercicios/${id}/${n}.svg`):[0,1].map(n=>FEDB+M[id][1]+'/'+n+'.jpg');
 export const temMidia=id=>fontes(id).length>0;
 
@@ -56,6 +57,7 @@ const vazio=(txt)=>`<div class="anim-vz">${HALTER}${txt?`<span>${esc(txt)}</span
 // Figura com os 2 quadros. tam: 'g' (modal), 'p' (miniatura animada), 'e' (miniatura estática)
 function figura(x,f,tam){
  const nome=x.n||x.id;
+ if(f==='anim')return `<div class="anim anim-${tam} f-anim"><div class="anim-q">${boneco(x.id,tam==='g',esc(nome+': animação da execução'))}</div>${tam==='g'?`<button class="anim-pp" data-a="mid-pp" aria-pressed="false" aria-label="Pausar animação">${PAUSA}</button>`:''}</div>`;
  if(!f)return `<div class="anim anim-${tam} sem">${vazio(tam==='g'?'Sem ilustração para este exercício. Que tal colar um vídeo aqui embaixo?':'')}</div>`;
  const [a,b]=quadros(x.id,f),rot=f==='ilu'?['relaxado','contraído']:['início','fim'];
  // miniatura do treino: o src só entra depois do primeiro quadro (soltarMiniaturas), o decode dos SVGs não atrasa a tela
@@ -67,6 +69,7 @@ const PAUSA='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pa" d="M
 
 function credito(f,id){
  const n=M[id]&&M[id][2];
+ if(f==='anim')return 'Animação: desenho próprio do app.';
  const c=f==='ilu'?`Ilustrações: <a href="${EK_URL}" target="_blank" rel="noopener">Everkinetic</a>, <a href="${EK_LIC}" target="_blank" rel="noopener">CC BY-SA 4.0</a>`
   :f==='foto'?`Fotos: <a href="${FEDB_URL}" target="_blank" rel="noopener">free-exercise-db</a>`:'';
  return (f==='ilu'&&n?`<span>Aproximação: ${esc(n)}.</span> `:'')+c;

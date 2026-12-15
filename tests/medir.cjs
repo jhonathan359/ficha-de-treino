@@ -71,7 +71,7 @@ async function cenario(p,url,{vezes=3}={}){
 const tabela=R=>Object.entries(R).map(([k,v])=>`  ${k.padEnd(30)} pinta ${v.pinta.toFixed(0).padStart(4)} ms · completa ${v.completa.toFixed(0).padStart(4)} ms · handler ${v.sync.toFixed(1)} ms`).join('\n');
 async function rodar(url){
   const {chromium}=require('playwright');const b=await chromium.launch();
-  try{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+  try{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});await require('./perfil.cjs')(p);
     await p.route(u=>!u.href.startsWith(new URL(url).origin),r=>r.fulfill({status:200,body:''}));
     console.log(tabela(await cenario(p,url)))}finally{await b.close()}
 }

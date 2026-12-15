@@ -13,12 +13,12 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
   await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:srv.url});
   // Wake Lock simulado para contar pedidos e liberações.
   await ctx.addInitScript(()=>{window.__trava={pedidos:0,soltas:0};Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{__trava.pedidos++;const t=new EventTarget();t.release=async()=>{__trava.soltas++;t.dispatchEvent(new Event('release'))};return t}}})});
-  const p=await ctx.newPage();
+  await require('./perfil.cjs')(ctx);const p=await ctx.newPage();
   const erros=[];p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/fonts\.g|ERR_INTERNET_DISCONNECTED/.test(m.text()+(m.location().url||''))&&erros.push(m.text()+' '+(m.location().url||'')));
   try{
     // Primeira visita: o SW instala com a página já aberta (módulos carregados antes dele).
     // Sem recarregar online, a próxima abertura offline tem que funcionar: todo módulo de js/ precisa estar no PRECACHE.
-    {const c0=await b.newContext({viewport:{width:360,height:740},deviceScaleFactor:1});const p0=await c0.newPage();
+    {const c0=await b.newContext({viewport:{width:360,height:740},deviceScaleFactor:1});await require('./perfil.cjs')(c0);const p0=await c0.newPage();
       await p0.goto(base+'#hoje');await p0.waitForSelector('[data-a=trocar]');
       await p0.evaluate(async()=>{const r=await navigator.serviceWorker.ready;if(r.active.state!=='activated')await new Promise(ok=>r.active.addEventListener('statechange',ok))});
       await c0.setOffline(true);await p0.reload();

@@ -32,8 +32,21 @@ L('afundo','Afundo com halteres','Pernas','Halteres',['Dê um passo largo à fre
 L('hip-thrust','Elevação pélvica','Glúteos','Barra',['Costas apoiadas no banco na altura das escápulas, barra no quadril (com proteção).','Pés firmes, joelhos a 90° no topo.','Suba o quadril contraindo forte o glúteo, queixo para baixo.','Desça controlando.'],['Hiperestender a lombar no topo.']),
 L('panturrilha','Panturrilha em pé','Panturrilha','Máquina',['Ponta dos pés no degrau, calcanhar livre.','Suba o máximo que conseguir e segure 1 segundo.','Desça até alongar bem embaixo.'],['Amplitude curta e quicada.']),
 L('prancha','Prancha (segundos)','Abdômen','Peso corporal',['Antebraços no chão, cotovelos abaixo dos ombros.','Corpo em linha reta, glúteo e abdômen contraídos.','Segure o tempo planejado respirando normalmente. Anote os segundos em "reps".'],['Quadril caindo.']),
-L('abd-infra','Abdominal infra (elevação de pernas)','Abdômen','Peso corporal',['Deitado, mãos ao lado do corpo ou sob o quadril.','Eleve as pernas estendidas até 90°.','Desça devagar sem encostar no chão.'],['Lombar descolando do chão.'])
+L('abd-infra','Abdominal infra (elevação de pernas)','Abdômen','Peso corporal',['Deitado, mãos ao lado do corpo ou sob o quadril.','Eleve as pernas estendidas até 90°.','Desça devagar sem encostar no chão.'],['Lombar descolando do chão.']),
+// vindos do "Treino a dois" (sem ilustração Everkinetic: usam a animação própria do js/anim.js)
+L('supino-maq','Supino na máquina','Peito','Máquina',['Pegadores na altura do meio do peito.','Costas coladas no encosto.','Empurre até quase estender e volte devagar.'],['Ombros subindo.','Volta sem controle.']),
+L('remada-maq','Remada na máquina','Costas','Máquina',['Peito apoiado na almofada.','Puxe levando os cotovelos para trás e junte as escápulas.','Volte devagar até esticar.'],['Tirar o peito do apoio.','Puxar só com o braço.']),
+L('triceps-testa','Tríceps testa com barra W','Tríceps','Barra',['Deitado, braços apontando para o teto.','Dobre só os cotovelos, levando a barra até perto da testa.','Estenda de volta sem mexer o ombro.'],['Cotovelos abrindo.','Mover o braço inteiro.']),
+L('agach-banco','Agachamento no banco','Pernas','Halteres',['Banco atrás, pés na largura do quadril.','Segure um halter colado no peito (com 0 kg, braços à frente para equilibrar).','Sente devagar até encostar de leve no banco, sem despencar.','Levante empurrando o chão, peito alto.'],['Despencar no banco.','Joelho caindo para dentro.']),
+L('abdutora','Cadeira abdutora','Glúteos','Máquina',['Sentado com as costas apoiadas, almofadas por fora dos joelhos.','Abra as pernas o máximo que der.','Segure 1 segundo e volte devagar.'],['Deixar o peso bater.','Abrir pouco.']),
+L('panturrilha-sent','Panturrilha sentado','Panturrilha','Máquina',['Joelhos sob a almofada, ponta dos pés na plataforma.','Desça alongando e suba o máximo.','Segure 1 segundo em cima.'],['Quicar.','Meia amplitude.']),
+L('dead-bug','Dead bug','Abdômen','Peso corporal',['Deitado de costas, braços para o teto e joelhos a 90°.','Estenda o braço e a perna opostos sem tirar a lombar do chão.','Volte e troque o lado. Conte cada lado como uma repetição.'],['Lombar descolando.','Fazer rápido demais.'])
 ];
+// Vídeo sugerido (YouTube) de cada exercício, trazido do "Treino a dois". O link salvo pela pessoa (R.videos) tem prioridade.
+const YT={'supino':'jquULgHfNh8','remada-curvada':'s4jeKLRghTM','desenvolvimento':'0uB7PH3oFVo','puxada':'BOW9my4J_ek','rosca-direta':'2JsGfXV_sAM','triceps-polia':'YQ6MRBeyIAE','agachamento':'rM6SDUdl9fs','stiff':'BHfY5-jGNDA','leg-press':'YmKd0StxtXQ','flexora':'aEcEA0_WZC8','extensora':'pJZXbaF-MCM','prancha':'9dn5Fb3cSoE','remada-baixa':'2YebbYuuBJQ','elevacao-lat':'89K5H0Vvhnw','hip-thrust':'np35bxrQqRI','abdutora':'hC6NpJTyj1U'};
+LIB.forEach(x=>{if(YT[x.id])x.yt=YT[x.id]});
+// prancha é por tempo: os segundos vão no campo de reps
+LIB.find(x=>x.id==='prancha').t='time';
 export const it=(ex,sets,reps,rest)=>({ex,sets,reps,rest});
 export const DEF={plans:{
  A:{n:'Treino A · Peito, ombro e tríceps',items:[it('supino',4,'6-10',120),it('supino-incl-h',3,'8-12',90),it('crucifixo',3,'10-15',60),it('desenvolvimento',3,'8-12',90),it('elevacao-lat',3,'12-15',60),it('triceps-polia',3,'10-12',60)]},
