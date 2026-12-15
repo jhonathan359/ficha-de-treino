@@ -15,9 +15,17 @@ html.g-vt-curto::view-transition-group(*),html.g-vt-curto::view-transition-old(*
 ::view-transition-group(g-mid){border-radius:14px;overflow:clip}
 ::view-transition-old(g-mid),::view-transition-new(g-mid),::view-transition-old(g-card),::view-transition-new(g-card){height:100%;object-fit:cover;object-position:top}
 
-/* fundo do modal com opacidade própria enquanto o sheet é arrastado / cresce no FLIP */
-#modal.g-arr{background:transparent}
-#modal.g-arr::before{content:"";position:absolute;inset:0;background:#000b;opacity:var(--g-fundo,1);transition:opacity var(--g-fundo-t,0ms) linear;pointer-events:none}
+/* Convivência com css/movimento.css (o fundo desfocado do modal é o #modal::before de lá):
+   - g-arr: o fundo segue o dedo no arrasto do sheet e o FLIP (mesmo desfoque, opacidade daqui);
+   - g-dono: o gestos.js está animando o sheet (card que cresce, FLIP, arrasto, arremesso) — a mola de
+     translateY e o fade da janela do movimento.css ficam desligados, senão rodariam por cima (transição CSS
+     ganha da Web Animation na cascata). Fechando com g-dono, a janela some na hora e só o fundo esmaece:
+     quem mostra o encolhimento é a View Transition / o FLIP. */
+#modal.g-arr::before{opacity:var(--g-fundo,1);transition:opacity var(--g-fundo-t,0ms) linear}
+#modal.g-dono .bx{transition:none!important;transform:none;opacity:1}
+#modal.g-dono:not(.on) .bx{opacity:0}
+/* modal fechado (visibility:hidden ainda é desenhado) nunca entra numa View Transition com nome */
+#modal:not(.on) [style*="view-transition-name"]{view-transition-name:none!important}
 #modal .bx{position:relative;z-index:1;overscroll-behavior:contain}
 
 /* 3a. alça do sheet: 44px de alvo, presa no topo enquanto o conteúdo rola */
@@ -74,5 +82,6 @@ html:has(#app .bar){scroll-padding-top:76px;scroll-padding-bottom:calc(var(--nav
  .g-seta,.g-trilho{transition:opacity .15s}
  .g-acao .g-conc,.g-acao .g-apagar{transition:opacity .1s}
 }
-/* o realce azul do toque entraria na foto da transição: quem cresce ou arrasta não usa */
-.lib button,.ex-mini,.ex h3 button,.ex .set,.g-alca,.g-seta{-webkit-tap-highlight-color:transparent}
+/* o realce azul do toque entraria na foto da transição (ex.: "Fechar" boiando enquanto o detalhe encolhe):
+   quem cresce, arrasta ou dispara uma transição não usa — a antecipação do movimento.css já dá o retorno do toque */
+.lib button,.ex-mini,.ex h3 button,.ex .set,.g-alca,.g-seta,#mbx button,.cta-fixa button{-webkit-tap-highlight-color:transparent}

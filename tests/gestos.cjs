@@ -37,8 +37,11 @@ const LER_GRUPO=t=>{const g=window.__as.find(a=>a.effect.pseudoElement==='::view
     p.arrastar=async(x0,y0,x1,y1,n=8,ms=8,pausa=0,durante)=>{await toque('touchStart',x0,y0);
       for(let i=1;i<=n;i++){await espera(ms);await toque('touchMove',x0+(x1-x0)*i/n,y0+(y1-y0)*i/n)}
       if(durante)await durante();if(pausa)await espera(pausa);await toque('touchEnd')};
+    p.toque=toque;
     p.ate=(fn,arg)=>p.waitForFunction(fn,arg,{timeout:3000}).then(()=>true,()=>false);
-    p.centro=async sel=>{await p.evaluate(s=>{const e=document.querySelector(s);if(e){const r=e.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-260)scrollBy(0,r.top-innerHeight/2+r.height/2)}},sel);await espera(150);const r=await p.locator(sel).first().boundingBox();return[r.x+r.width/2,r.y+r.height/2,r]};
+    // rolagem parada antes de medir: o ✓ anterior pode ter disparado uma rolagem suave até a próxima série
+    const parado=()=>p.evaluate(()=>new Promise(r=>{let y=scrollY,n=0,k=0;const f=()=>{if(scrollY===y)n++;else{n=0;y=scrollY}if(n>=6||++k>120)return r();requestAnimationFrame(f)};requestAnimationFrame(f)}));
+    p.centro=async sel=>{await parado();await p.evaluate(s=>{const e=document.querySelector(s);if(e){const r=e.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-260)scrollBy({top:r.top-innerHeight/2+r.height/2,behavior:'instant'})}},sel);await espera(150);await parado();const r=await p.locator(sel).first().boundingBox();return[r.x+r.width/2,r.y+r.height/2,r]};
     return{ctx,p};
   };
   try{
@@ -212,6 +215,90 @@ const LER_GRUPO=t=>{const g=window.__as.find(a=>a.effect.pseudoElement==='::view
     await p.keyboard.press(x1>0?'ArrowLeft':'ArrowRight');await espera(500);
     ok(await p.evaluate(x1=>document.querySelector('.week').scrollLeft!==x1,x1),'teclado (setas) rola a faixa');
     ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=360,'sem rolagem horizontal da página');
+    await ctx.close();
+
+    // ===== 7. Convivência com o movimento.js (PR #7): nunca duas animações no mesmo elemento =====
+    console.log('Convivência com o sistema de movimento');
+    ({ctx,p}=await novo());
+    const VT=`String(a.effect&&a.effect.pseudoElement||'').startsWith('::view-transition')`;
+    // animações vivas (exceto as da View Transition) num elemento: [{tipo, prop}]
+    const vivas=sel=>p.evaluate(([sel,VT])=>{const el=document.querySelector(sel);if(!el)return null;const f=new Function('a','return '+VT);
+      return el.getAnimations().filter(a=>!f(a)&&a.playState==='running').map(a=>({tipo:a.constructor.name,prop:a.transitionProperty||a.id||''}))},[sel,VT]);
+    await p.goto(srv.url+'/index.html#exercicios');await p.waitForSelector(card);await p.locator(card).scrollIntoViewIfNeeded();await espera(400);
+    // (a) com card de origem: cresce pela View Transition; do movimento.css só o fundo desfocado
+    await p.evaluate(()=>{window.__pausar=true;window.__pausado=false});
+    await p.tap(card);await p.ate(()=>window.__pausado);
+    let a0=await vivas('#mbx');
+    ok(await p.evaluate(()=>document.querySelector('#modal').classList.contains('g-dono'))&&a0.length===0,'abrir pelo card: a janela não tem a mola do movimento.css por cima ('+JSON.stringify(a0)+')');
+    const fundoAbre=await p.evaluate(()=>{const m=document.querySelector('#modal'),cs=getComputedStyle(m,'::before');return{bf:cs.backdropFilter,tr:m.getAnimations({subtree:true}).some(a=>a.transitionProperty==='opacity'&&a.effect.pseudoElement==='::before')}});
+    ok(/blur/.test(fundoAbre.bf)&&fundoAbre.tr,'…e o fundo desfocado esmaece junto ('+fundoAbre.bf+')');
+    await p.screenshot({path:path.join(QUADROS,'conv-abrir-0.png')});
+    await p.evaluate(LER_GRUPO,150);await p.screenshot({path:path.join(QUADROS,'conv-abrir-150.png')});
+    await p.evaluate(()=>window.__as.forEach(a=>a.play()));
+    ok(await p.ate(()=>document.querySelector('#modal.on')&&!document.querySelector('#modal.g-dono')&&!document.documentElement.classList.contains('g-trans')),'depois de aberto, o sheet volta para o movimento.css (sem g-dono / g-trans)');
+    // arrastar: o fundo desfocado acompanha o dedo
+    [ax,ay]=await p.centro('#mbx .g-alca');let fd=null;
+    await p.arrastar(ax,ay,ax,ay+120,10,30,150,async()=>{await espera(50);fd=await p.evaluate(()=>({op:+getComputedStyle(document.querySelector('#modal'),'::before').opacity,dono:document.querySelector('#modal').classList.contains('g-dono'),tr:document.querySelector('#mbx').getAnimations().filter(a=>a instanceof CSSTransition).length,y:new DOMMatrix(getComputedStyle(document.querySelector('#mbx')).transform).m42}))});
+    ok(fd&&fd.op<0.95&&fd.op>0.5&&fd.dono&&fd.tr===0&&perto(fd.y,120,3),`arrastando: o sheet segue o dedo (${Math.round(fd.y)}px, sem mola por cima) e o fundo clareia junto (opacidade ${fd.op.toFixed(2)})`);
+    await espera(600);
+    ok(await p.evaluate(()=>document.querySelector('#modal.on')&&+getComputedStyle(document.querySelector('#modal'),'::before').opacity>0.99&&!document.querySelector('#modal.g-dono')),'solto devagar: volta, o fundo escurece de novo e a mola do movimento.css é devolvida');
+    // fechar com card: encolhe pela View Transition; a janela some na hora, só o fundo esmaece
+    await p.evaluate(()=>{window.__pausar=true;window.__pausado=false});
+    await p.tap('#mbx [data-a=m-x]');await p.ate(()=>window.__pausado);
+    const fe=await p.evaluate(()=>({dono:document.querySelector('#modal').classList.contains('g-dono'),op:getComputedStyle(document.querySelector('#mbx')).opacity,tr:document.querySelector('#mbx').getAnimations().filter(a=>a instanceof CSSTransition).length}));
+    ok(fe.dono&&fe.op==='0'&&fe.tr===0,'fechar pelo card: só a View Transition anima a janela (a cópia viva some na hora, sem a mola de saída)');
+    await p.evaluate(LER_GRUPO,110);await p.screenshot({path:path.join(QUADROS,'conv-fechar-110.png')});
+    await p.evaluate(()=>window.__as.forEach(a=>a.play()));
+    ok(await p.ate(()=>!document.querySelector('#modal.on')&&document.activeElement.dataset.e==='remada-baixa'),'fechado, foco de volta no card');
+    ok(await p.ate(()=>!document.querySelector('#modal.g-dono')),'g-dono solto depois que o modal some');
+    // (a) sem card de origem: a mola do movimento.css
+    await p.goto(srv.url+'/index.html#hoje');await p.waitForSelector('[data-a=trocar]');
+    await p.tap('[data-a=trocar]');await espera(40);
+    a0=await vivas('#mbx');
+    ok(!(await p.evaluate(()=>document.querySelector('#modal').classList.contains('g-dono')))&&a0.some(x=>x.prop==='transform'),'sem card de origem (escolher treino): entra com a mola do movimento.css ('+a0.map(x=>x.prop).join(',')+')');
+    await p.tap('[data-a=pick][data-p=A]');await p.ate(()=>!document.querySelector('#modal.on'));await espera(300);
+    // (b) Começar treino: a metamorfose manda; nada do movimento.js no botão nem na barra nova
+    await p.evaluate(()=>{window.__pausar=true;window.__pausado=false;window.__mv=[];
+      const o=new MutationObserver(rs=>rs.forEach(r=>{const t=r.target;if(t.classList&&t.classList.contains('mv-sucesso'))__mv.push(t.dataset.a||t.className)}));o.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});window.__mvO=o});
+    await p.tap('[data-a=start]');await p.ate(()=>window.__pausado);
+    const bm=await p.evaluate(VT=>{const f=new Function('a','return '+VT);return document.getAnimations().filter(a=>!f(a)&&a.playState==='running'&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#app')&&!(a instanceof CSSAnimation)&&!(a instanceof CSSTransition&&a.transitionProperty==='background-color')).map(a=>(a.effect.target.className||a.effect.target.tagName)+':'+(a.transitionProperty||a.id||a.constructor.name))},VT);
+    ok(bm.length===0&&(await p.evaluate(()=>window.__mv.length))===0,'Começar treino: só a metamorfose (sem esmagar/✓ nem cascata por cima) '+JSON.stringify(bm));
+    await p.screenshot({path:path.join(QUADROS,'conv-comecar-0.png')});
+    await p.evaluate(LER_GRUPO,120);await p.screenshot({path:path.join(QUADROS,'conv-comecar-120.png')});
+    await p.evaluate(()=>{window.__as.forEach(a=>a.play());window.__mvO.disconnect()});
+    await p.waitForSelector('#w-0-0');await p.ate(()=>!document.documentElement.classList.contains('g-trans'));
+    // (d) arrasto da série começando no ✓: a antecipação é cancelada sem mola (sem salto)
+    await p.fill('#w-0-0','60');await p.fill('#r-0-0','10');await p.evaluate(()=>document.activeElement.blur());
+    let [cx,cy]=await p.centro(linha(0,0)+' [data-a=check]');let ck=null;
+    // amostra a escala do ✓ a cada quadro: encolhe no toque e, no arrasto, volta sem passar de 1 (mola daria ~1.004)
+    await p.evaluate(s=>{const b=document.querySelector(s);window.__esc=[];const t0=performance.now();const f=()=>{if(!b.isConnected||performance.now()-t0>700)return;__esc.push(new DOMMatrix(getComputedStyle(b).transform).a);requestAnimationFrame(f)};requestAnimationFrame(f)},linha(0,0)+' [data-a=check]');
+    // segura o dedo no ✓ (a antecipação encolhe o botão) e então arremessa a linha para a direita
+    await p.toque('touchStart',cx-6,cy);await espera(140);
+    for(let i=1;i<=3;i++)await p.toque('touchMove',cx-6+16*i,cy);
+    ck=await p.evaluate(s=>{const b=document.querySelector(s);return b?{aperto:b.classList.contains('mv-aperto')}:null},linha(0,0)+' [data-a=check]');
+    await p.toque('touchEnd');
+    const esc=await p.evaluate(()=>({min:Math.min(...__esc),max:Math.max(...__esc)}));
+    ok(ck&&!ck.aperto&&esc.min<0.995&&esc.max<=1.0005,`arrastar a série cancela a antecipação do toque sem salto nem mola (escala ${esc.min.toFixed(3)} → máx ${esc.max.toFixed(4)})`);
+    ok(await p.ate(s=>document.querySelector(s+'.ok'),linha(0,0)),'…e o swipe conclui a série');
+    await p.screenshot({path:path.join(QUADROS,'conv-swipe-fim.png')});
+    // (c) Descartar treino volta pela metamorfose: sem cascata por cima da View Transition
+    await p.ate(()=>!document.documentElement.classList.contains('g-snap'));// encaixe da rolagem com o dedo já desligou
+    const [dx_,dy_]=await p.centro('[data-a=cancel]');await espera(400);// toque logo depois de um arremesso só para o fling (Chrome)
+    await p.touchscreen.tap(dx_,dy_);
+    await p.waitForSelector('#modal.on [data-a=ask-ok]');await espera(350);
+    await p.evaluate(()=>{window.__pausar=true;window.__pausado=false});
+    await p.tap('[data-a=ask-ok]');await p.ate(()=>window.__pausado);
+    const cas=await p.evaluate(VT=>{const f=new Function('a','return '+VT);return document.getAnimations().filter(a=>!f(a)&&!(a instanceof CSSTransition)&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#app')).length},VT);
+    ok(await p.evaluate(()=>document.querySelector('#app .hero')!=null)&&cas===0,'descartar: a tela volta pela metamorfose, sem cascata por cima ('+cas+' animações)');
+    await p.evaluate(()=>window.__as.forEach(a=>a.play()));await p.ate(()=>!document.documentElement.classList.contains('g-trans'));
+    await ctx.close();
+    // (e) uso frequente ('nenhum'): nem crescer, nem mola — troca na hora
+    ({ctx,p}=await novo());
+    await p.goto(srv.url+'/index.html#exercicios');await p.evaluate(()=>localStorage.setItem('ficha.uso',JSON.stringify({modal:99})));
+    await p.reload();await p.waitForSelector(card);
+    await p.tap(card);await p.waitForSelector('#modal.on');
+    const nn=await p.evaluate(()=>({vts:window.__vts||0,an:document.getAnimations().filter(a=>!(a instanceof CSSAnimation)&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#modal')&&a.effect.getComputedTiming().endTime>1).map(a=>a.transitionProperty||a.constructor.name)}));
+    ok(nn.vts===0&&nn.an.length===0,'modal de uso frequente: sem View Transition e sem mola/fade ('+JSON.stringify(nn)+')');
     await ctx.close();
 
     ok(erros.length===0,'sem erros de console ('+erros.join(' | ')+')');

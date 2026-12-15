@@ -6,21 +6,37 @@
 // 4. Elástico no fim dos scrollers internos (fora do iOS, que já faz isso sozinho).
 // 5. Carrosséis com encaixe onde ainda há faixa rolável (semana, chips): setas, teclado e indicador de posição.
 // app.js só chama G.abrir / G.fechar / G.metamorfose e ligarGestos({fechar}).
+// Convivência com js/movimento.js (uma animação por elemento, nunca duas):
+// - com card de origem, quem anima o sheet é daqui; o movimento.css só dá o fundo desfocado (#modal.g-dono
+//   desliga a mola dele). Sem card (resumo, confirmações, criar exercício) vale a mola do movimento.css;
+// - enquanto uma transição daqui roda, <html> tem .g-trans: o movimento.js não faz cascata por cima;
+// - ao começar o arrasto de uma série, a antecipação do toque é cancelada (cancelarAperto).
 // Quanto anima segue o uso (js/uso.js): 'cheio' anima inteiro, 'curto' ~1/3 do tempo, 'nenhum' troca na hora.
 // Gestos sempre funcionam; só o que acontece depois de soltar o dedo respeita o nível.
 import {nivelMovimento} from './uso.js';
+import {cancelarAperto} from './movimento.js';
 
 const $=(s,r=document)=>r.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const temVT=()=>typeof document.startViewTransition==='function';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-const T_ABRIR=320,T_FECHAR=220,FADE=120;
+const T_ABRIR=320,T_FECHAR=220;
 const nivel=a=>{try{return nivelMovimento(a)}catch(e){return RM()?'nenhum':'cheio'}};
 const fator=nv=>nv==='curto'?.35:1;
 const classeVT=(nv,base)=>[base].concat(nv==='curto'?['g-vt-curto']:[]);
+// transições em andamento (View Transition ou FLIP): marcam <html class="g-trans"> para o movimento.js
+const ativas=new Set();
+function trans(){const t={};ativas.add(t);document.documentElement.classList.add('g-trans');return t}
+function fimTrans(t){ativas.delete(t);if(!ativas.size)document.documentElement.classList.remove('g-trans')}
+// o sheet está nas mãos do gestos.js (ver css/gestos.css)
+let donoT=0;
+function dono(on){clearTimeout(donoT);const m=$('#modal');m&&m.classList.toggle('g-dono',on)}
+// depois de fechar, solta só quando o modal já sumiu (soltar na hora reativaria a mola do movimento.css a meio caminho)
+function soltarDono(){clearTimeout(donoT);donoT=setTimeout(()=>{if(st.fase==='fechado'&&!$('#modal.on'))dono(false)},220)}
+// nomes de transição: some com todos os que sobraram (o modal fechado continua desenhado com visibility:hidden)
+function limparNomes(){if(st.vt)return;document.querySelectorAll('[style*="view-transition-name"]').forEach(el=>el.style.viewTransitionName='')}
 const elast=(d,teto)=>teto*(1-1/(d*.35/teto+1));// resistência: ~d*0.35 no começo, nunca passa do teto
 
 /* ---------- molas ---------- */
@@ -81,7 +97,9 @@ function fundo(v,ms){
 }
 function fundoInicio(v){const m=$('#modal');m.classList.add('g-arr');m.style.setProperty('--g-fundo-t','0ms');m.style.setProperty('--g-fundo',v);getComputedStyle(m,'::before').opacity}
 function fundoFim(){const m=$('#modal');m.classList.remove('g-arr');m.style.removeProperty('--g-fundo');m.style.removeProperty('--g-fundo-t')}
-function limparBx(){const bx=$('#mbx');if(!bx)return;bx.getAnimations().forEach(a=>a.cancel());[...bx.children].forEach(f=>f.getAnimations().forEach(a=>a.cancel()));bx.style.transform='';bx.style.transformOrigin='';fundoFim()}
+// só as animações daqui (Web Animations): as transições CSS do movimento.css seguem do ponto onde estão
+const minhas=el=>el.getAnimations().filter(a=>!(a instanceof CSSTransition||a instanceof CSSAnimation));
+function limparBx(){const bx=$('#mbx');if(!bx)return;minhas(bx).forEach(a=>a.cancel());[...bx.children].forEach(f=>minhas(f).forEach(a=>a.cancel()));bx.style.transform='';bx.style.transformOrigin='';fundoFim()}
 
 function abrir(b,fn){
  if(st.vt){try{st.vt.skipTransition()}catch(e){}}
@@ -89,61 +107,68 @@ function abrir(b,fn){
  st.origem=b;st.sel=seletorOrigem(b);st.direto=false;
  try{b.focus({preventScroll:true})}catch(e){}// no iPhone o toque não foca: o modal precisa saber para onde devolver o foco
  const o=partesOrigem(b),nv=nivel('modal');
- if(RM()||nv==='nenhum'||!visivel(o.card)){fn();st.fase='aberto';if(RM()){const bx=$('#mbx');bx&&bx.animate([{opacity:0},{opacity:1}],{duration:FADE,easing:'ease-out'})}return}
+ // sem crescer (movimento reduzido, uso frequente, card fora da tela): a janela entra pelo movimento.css
+ // (fade curto com movimento reduzido, mola sem card visível, nada com 'nenhum')
+ if(RM()||nv==='nenhum'||!visivel(o.card)){dono(false);fn();st.fase='aberto';return}
+ dono(true);const tk=trans();
  if(temVT()){
   const html=document.documentElement,cl=classeVT(nv,'g-vt-abrir');st.fase='abrindo';
   nomear(o,true);html.classList.add(...cl);
   let vt;
-  try{vt=document.startViewTransition(()=>{nomear(o,false);fn();nomear(partesDestino(),true)})}catch(e){nomear(o,false);html.classList.remove(...cl);fn();st.fase='aberto';return}
+  try{vt=document.startViewTransition(()=>{nomear(o,false);fn();nomear(partesDestino(),true)})}catch(e){nomear(o,false);html.classList.remove(...cl);fn();st.fase='aberto';dono(false);fimTrans(tk);return}
   st.vt=vt;vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});
-  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove(...cl);nomear(o,false);if(st.vt===vt){st.vt=null;if($('#modal.on'))nomear(partesDestino(),false);if(st.fase==='abrindo')st.fase='aberto'}});
+  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove(...cl);nomear(o,false);if(st.vt===vt){st.vt=null;if(st.fase==='abrindo')st.fase='aberto'}
+   if(st.fase==='aberto'&&!sh)dono(false);fimTrans(tk);limparNomes()});
   return;
  }
- const r0=o.card.getBoundingClientRect();fn();flipAbrir(r0,T_ABRIR*fator(nv));
+ const r0=o.card.getBoundingClientRect();fn();flipAbrir(r0,T_ABRIR*fator(nv),tk);
 }
-function flipAbrir(r0,T=T_ABRIR){
- const bx=$('#mbx'),r1=bx.getBoundingClientRect();if(!r1.width||!r1.height){st.fase='aberto';return}
+function flipAbrir(r0,T=T_ABRIR,tk){
+ const bx=$('#mbx'),r1=bx.getBoundingClientRect();if(!r1.width||!r1.height){st.fase='aberto';dono(false);fimTrans(tk);return}
  const sx=r0.width/r1.width,sy=r0.height/r1.height,dx=r0.left-r1.left,dy=r0.top-r1.top;
  bx.style.transformOrigin='0 0';
  st.fase='abrindo';
  st.anim=bx.animate(MOLA_CSS.map(p=>({transform:`translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${sx+(1-sx)*p},${sy+(1-sy)*p})`})),{duration:T,easing:'linear'});
  st.filhos=[...bx.children].map(f=>f.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:T,easing:'ease-out'}));
  fundoInicio(0);requestAnimationFrame(()=>fundo(1,T));
- const a=st.anim;a.onfinish=()=>{if(st.anim!==a)return;st.anim=null;st.filhos=[];bx.style.transformOrigin='';fundoFim();if(st.fase==='abrindo')st.fase='aberto'};
+ const a=st.anim;a.onfinish=()=>{fimTrans(tk);if(st.anim!==a)return;st.anim=null;st.filhos=[];bx.style.transformOrigin='';fundoFim();if(st.fase==='abrindo'){st.fase='aberto';dono(false)}};
+ a.oncancel=()=>fimTrans(tk);
 }
 
 function fechar(fn){
  const m=$('#modal');
  if(!m||!m.classList.contains('on')){st.fase='fechado';return fn()}
  const bx=$('#mbx'),detalhe=!!bx.querySelector('.mid');
- const fim=()=>{st.fase='fechado';st.origem=st.sel=null};
- if(st.direto){st.direto=false;fn();limparBx();fim();return}
+ const fim=()=>{st.fase='fechado';st.origem=st.sel=null;soltarDono();limparNomes()};
+ if(st.direto){st.direto=false;fn();limparBx();fim();return}// depois do arremesso (g-dono: a janela já saiu pela borda)
  if(!detalhe||!st.sel){if(st.vt){try{st.vt.skipTransition()}catch(e){}}limparBx();fn();fim();return}
  // fechou no meio da abertura: a mesma animação volta para trás, do ponto em que estava
  if(st.fase==='abrindo'&&st.vt){
-  const as=animsVT(),vt=st.vt;st.fase='fechando';
-  const feito=()=>{if(st.vt===vt)st.vt=null;nomear(partesDestino(),false);fn();fim()};
+  const as=animsVT(),vt=st.vt;st.fase='fechando';const tk=trans();
+  const feito=()=>{if(st.vt===vt)st.vt=null;nomear(partesDestino(),false);fn();fim();fimTrans(tk)};
   if(!as.length){try{vt.skipTransition()}catch(e){}vt.updateCallbackDone.then(feito,feito);return}
   let falta=as.length;const um=()=>{if(--falta===0)feito()};
   as.forEach(a=>{a.addEventListener('finish',um,{once:true});a.updatePlaybackRate(-T_ABRIR/T_FECHAR);if(a.playState!=='running')a.play()});
   return;
  }
  if(st.fase==='abrindo'&&st.anim){
-  const a=st.anim;st.fase='fechando';
+  const a=st.anim;st.fase='fechando';const tk=trans();
   [a,...st.filhos].forEach(x=>x.updatePlaybackRate(-T_ABRIR/T_FECHAR));fundo(0,T_FECHAR);
-  a.onfinish=()=>{st.anim=null;st.filhos=[];limparBx();fn();fim()};
+  a.onfinish=()=>{st.anim=null;st.filhos=[];fn();limparBx();fim();fimTrans(tk)};
   return;
  }
  if(st.vt){try{st.vt.skipTransition()}catch(e){}}
  const alvo=acharOrigem(),o=alvo&&partesOrigem(alvo),nv=nivel('modal');
- if(RM()||nv==='nenhum'||!o||!visivel(o.card)){limparBx();fn();fim();return}
+ // sem encolher: a janela sai pelo movimento.css (mola/fade), sem g-dono
+ if(RM()||nv==='nenhum'||!o||!visivel(o.card)){limparBx();dono(false);fn();fim();return}
+ dono(true);const tk=trans();
  if(temVT()){
   const html=document.documentElement,cl=classeVT(nv,'g-vt-fechar');st.fase='fechando';
   html.classList.add(...cl);const d=partesDestino();nomear(d,true);
   let vt;
-  try{vt=document.startViewTransition(()=>{nomear(d,false);fn();nomear(o,true)})}catch(e){nomear(d,false);html.classList.remove(...cl);fn();fim();return}
+  try{vt=document.startViewTransition(()=>{nomear(d,false);fn();nomear(o,true)})}catch(e){nomear(d,false);html.classList.remove(...cl);fn();fim();fimTrans(tk);return}
   st.vt=vt;vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});
-  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove(...cl);nomear(o,false);nomear(d,false);if(st.vt===vt)st.vt=null;if(st.fase==='fechando')fim()});
+  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove(...cl);nomear(o,false);nomear(d,false);if(st.vt===vt)st.vt=null;if(st.fase==='fechando')fim();fimTrans(tk);limparNomes()});
   return;
  }
  // FLIP: o sheet encolhe até o card de origem e só então o modal fecha
@@ -154,7 +179,7 @@ function fechar(fn){
  const a=bx.animate([{transform:'none'},{transform:t}],{duration:T,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
  [...bx.children].forEach(f=>f.animate([{opacity:1},{opacity:0,offset:.6},{opacity:0}],{duration:T,fill:'forwards'}));
  fundoInicio(1);requestAnimationFrame(()=>fundo(0,T));
- st.anim=a;a.onfinish=()=>{st.anim=null;m.style.pointerEvents='';fn();limparBx();fim()};
+ st.anim=a;a.onfinish=()=>{st.anim=null;m.style.pointerEvents='';fn();limparBx();fim();fimTrans(tk)};
 }
 
 /* ---------- 2. metamorfose: card do treino do dia ⇄ barra do treino ---------- */
@@ -170,18 +195,21 @@ function nomearTreino(p,on){if(!p)return;p.box.style.viewTransitionName=on?'g-ca
 function metamorfose(fn){
  const p0=partesTreino(),nv=nivel('comecar');
  if(RM()||nv==='nenhum'||!p0||!visivel(p0.box)){fn();return}
+ cancelarAperto();// o botão é trocado pela barra de ação: nada do movimento.js fica rodando nele
+ const tk=trans();
  if(temVT()){
   const html=document.documentElement,cl=classeVT(nv,'g-vt-abrir');html.classList.add(...cl);nomearTreino(p0,true);let p1=null;
-  let vt;try{vt=document.startViewTransition(()=>{nomearTreino(p0,false);fn();p1=partesTreino();nomearTreino(p1,true)})}catch(e){nomearTreino(p0,false);html.classList.remove(...cl);fn();return}
+  let vt;try{vt=document.startViewTransition(()=>{nomearTreino(p0,false);fn();p1=partesTreino();nomearTreino(p1,true)})}catch(e){nomearTreino(p0,false);html.classList.remove(...cl);fn();fimTrans(tk);return}
   vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});
-  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove(...cl);nomearTreino(p0,false);nomearTreino(p1,false)});
+  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove(...cl);nomearTreino(p0,false);nomearTreino(p1,false);fimTrans(tk);limparNomes()});
   return;
  }
  const r0=p0.box.getBoundingClientRect();fn();
- const p1=partesTreino();if(!p1)return;const r1=p1.box.getBoundingClientRect();if(!r1.width||!r1.height)return;
+ const p1=partesTreino();if(!p1){fimTrans(tk);return}const r1=p1.box.getBoundingClientRect();if(!r1.width||!r1.height){fimTrans(tk);return}
  const sx=r0.width/r1.width,sy=r0.height/r1.height,dx=r0.left-r1.left,dy=r0.top-r1.top;
  const T=T_ABRIR*fator(nv);
- p1.box.animate(MOLA_CSS.map(p=>({transformOrigin:'0 0',transform:`translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${sx+(1-sx)*p},${sy+(1-sy)*p})`})),{duration:T,easing:'linear'});
+ const a=p1.box.animate(MOLA_CSS.map(p=>({transformOrigin:'0 0',transform:`translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${sx+(1-sx)*p},${sy+(1-sy)*p})`})),{duration:T,easing:'linear'});
+ a.onfinish=a.oncancel=()=>fimTrans(tk);
  [...p1.box.children].forEach(f=>f.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:T}));
 }
 
@@ -208,6 +236,7 @@ document.addEventListener('pointerdown',e=>{
  const al=e.target.closest('.g-alca');if(!al||!e.isPrimary||e.button>0||!$('#modal.on'))return;
  if(st.fase==='abrindo'||st.fase==='fechando')return;
  const bx=$('#mbx'),y=desloc(bx).y;// pega o sheet onde ele estiver (interrompe a mola)
+ dono(true);// sem a mola do movimento.css: o sheet segue o dedo 1:1
  bx.getAnimations().forEach(a=>a.cancel());bx.style.transform=y?`translateY(${y}px)`:'';
  const r=bx.getBoundingClientRect();
  sh={id:e.pointerId,y0:e.clientY-y,y,h:innerHeight-(r.top-y),alt:r.height,rastro:new Rastro()};
@@ -235,7 +264,7 @@ function soltarSheet(e,cancelou){
  }
  fundo(1,RM()?0:200);
  const a=voltarMola(bx,y,v,x=>`translateY(${x}px)`);
- const fim=()=>{if(!sh)fundoFim()};if(a)a.onfinish=fim;else fim();
+ const fim=()=>{if(!sh){fundoFim();if(st.fase==='aberto')dono(false)}};if(a)a.onfinish=fim;else fim();
 }
 document.addEventListener('pointerup',e=>soltarSheet(e,false));
 document.addEventListener('pointercancel',e=>soltarSheet(e,true));
@@ -289,6 +318,7 @@ document.addEventListener('pointermove',e=>{
   sw.ativo=true;sw.dx0=dx;
   try{row.setPointerCapture(e.pointerId)}catch(_){}
   document.dispatchEvent(new PointerEvent('pointercancel'));// para o "segurar +/−" do stepper
+  cancelarAperto();// a antecipação do toque (movimento.js) volta ao tamanho sem a mola, sem salto
   if(document.activeElement&&row.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
   row.classList.add('g-arrasta');fundoLinha(row);
   if(aberta&&aberta.row===row)aberta=null;
@@ -400,7 +430,10 @@ if(!IOS){
 // encaixe vertical da tela de treino só durante a rolagem com o dedo
 let dedo=false,snapT=0;
 const snapFim=()=>{clearTimeout(snapT);snapT=setTimeout(()=>{if(!dedo)document.documentElement.classList.remove('g-snap')},260)};
-document.addEventListener('touchstart',()=>{dedo=true},{passive:true,capture:true});
+// o fim do toque vai para o alvo do touchstart; se ele saiu do DOM (a série concluída pelo swipe é redesenhada),
+// o touchend não chega no document — escuta também no próprio alvo, senão o encaixe ficaria ligado para sempre
+const fimDedo=e=>{if(!e.touches.length){dedo=false;snapFim()}};
+document.addEventListener('touchstart',e=>{dedo=true;const t=e.target;if(t&&t.addEventListener){t.addEventListener('touchend',fimDedo,{once:true,passive:true});t.addEventListener('touchcancel',fimDedo,{once:true,passive:true})}},{passive:true,capture:true});
 document.addEventListener('touchend',e=>{if(!e.touches.length){dedo=false;snapFim()}},{passive:true,capture:true});
 document.addEventListener('touchcancel',()=>{dedo=false;snapFim()},{passive:true,capture:true});
 addEventListener('scroll',()=>{if(dedo&&!document.documentElement.classList.contains('g-snap')&&$('#app .bar'))document.documentElement.classList.add('g-snap');if(!dedo)snapFim()},{passive:true});

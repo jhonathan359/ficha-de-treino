@@ -77,13 +77,17 @@ async function pagina(b,srv,op){
 
     // Modal: fundo desfocado e resposta rápida
     ok(await resposta(p,'.ex[data-ix="0"] [data-a=info]')<100,'abrir modal: DOM muda em < 100ms');
-    const bf=await p.evaluate(()=>{const s=getComputedStyle(document.querySelector('#modal'));return s.backdropFilter||s.webkitBackdropFilter});
-    ok(/blur\(8px\)/.test(bf),'modal aplica backdrop-filter: '+bf);
+    await p.waitForFunction(()=>document.querySelector('#modal.on'));
+    const bf=await p.evaluate(()=>{const s=getComputedStyle(document.querySelector('#modal'),'::before');return s.backdropFilter||s.webkitBackdropFilter});
+    ok(/blur\(8px\)/.test(bf),'modal aplica backdrop-filter no fundo (::before): '+bf);
+    await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('#modal.on')&&!document.documentElement.classList.contains('g-trans'));await espera(250);
+    // modal sem card de origem (confirmação): entra com a mola do movimento.css
+    await p.click('[data-a=cancel]');
     // abrir e fechar rápido não dá salto: a janela volta do ponto onde estava
     const salto=await p.evaluate(()=>new Promise(fim=>setTimeout(()=>requestAnimationFrame(()=>{
       const y=()=>new DOMMatrix(getComputedStyle(document.querySelector('#mbx')).transform).m42;
       const a=y();document.querySelector('#mbx [data-a=m-x]').click();const b=y();fim({a,b})}),60)));
-    ok(Math.abs(salto.b-salto.a)<4,`fechar no meio da abertura reverte de onde está, sem salto (y ${salto.a.toFixed(1)} → ${salto.b.toFixed(1)})`);
+    ok(salto.a>0.5&&Math.abs(salto.b-salto.a)<4,`sem card de origem, a mola do movimento.css abre; fechar no meio da abertura reverte de onde está, sem salto (y ${salto.a.toFixed(1)} → ${salto.b.toFixed(1)})`);
     await espera(250);
 
     // Finalizar: fantasma do botão vira ✓, esqueleto com etapas, depois resumo com números rolando
