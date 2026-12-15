@@ -1,14 +1,14 @@
 // Service worker da Ficha de treino.
 // Suba VERSAO sempre que mudar a lista do app shell ou a lógica daqui:
 // o SW novo instala, o app mostra "Nova versão disponível" e os caches antigos são apagados no activate.
-const VERSAO = 'v2';
+const VERSAO = 'v3';
 const SHELL = `ficha-shell-${VERSAO}`;   // index, css, js, manifest, ícones (stale-while-revalidate)
 const ASSETS = `ficha-assets-${VERSAO}`; // tudo em assets/ (cache-first)
 const FONTES = `ficha-fontes-${VERSAO}`; // Google Fonts (stale-while-revalidate)
 
 const PRECACHE = [
-  './', './index.html', './css/app.css',
-  './js/app.js', './js/dados.js', './js/midia.js', './js/video.js', './js/pwa.js',
+  './', './index.html', './css/app.css', './css/gestos.css',
+  './js/app.js', './js/dados.js', './js/midia.js', './js/video.js', './js/pwa.js', './js/gestos.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png', './icons/icon.svg', './icons/favicon-32.png'
 ];

@@ -17,6 +17,8 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
   try{
     const ativo=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('ficha.ativo')));
     const serie=(ix,si)=>`.ex[data-ix="${ix}"] .set[data-si="${si}"]`;
+    // abrir/fechar detalhe e começar treino passam por View Transition: o DOM muda um quadro depois do toque
+    const ate=fn=>p.waitForFunction(fn,null,{timeout:3000}).then(()=>true,()=>false);
     await p.goto(srv.url+'/index.html#hoje');
     await p.waitForSelector('[data-a=pick]');
     ok(await p.locator('.week .dy').count()===7,'faixa da semana com 7 dias');
@@ -26,10 +28,10 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     await p.fill('[data-p=A] .it[data-ix="2"] [data-f=irest]','0');await espera(700);
 
     await p.goto(srv.url+'/index.html#hoje');await p.waitForSelector('[data-a=pick]');
-    await p.click('[data-a=pick][data-p=A]');await p.click('[data-a=start]');
+    await p.click('[data-a=pick][data-p=A]');await p.click('[data-a=start]');await p.waitForSelector('.ex[data-ix="0"] .ex-mini');
     ok(await p.locator('.ex[data-ix="0"] .ex-mini .anim-p img.q').count()===2,'miniatura animada no card do exercício');
-    await p.click('.ex[data-ix="0"] .ex-mini');ok(await p.locator('#modal.on .anim-g').count()===1,'tocar na miniatura abre o modal');
-    await p.click('#mbx [data-a=m-x]');
+    await p.click('.ex[data-ix="0"] .ex-mini');ok(await ate(()=>document.querySelector('#modal.on .anim-g')),'tocar na miniatura abre o modal');
+    await p.click('#mbx [data-a=m-x]');await ate(()=>!document.querySelector('#modal.on'));
     await p.fill('#w-0-0','60');await p.fill('#r-0-0','10');
     await p.click(serie(0,0)+' [data-a=check]');
     ok(await p.locator(serie(0,0)+'.ok').count()===1,'série marcada como feita');
@@ -107,15 +109,15 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
 
     // modal: foco preso e devolvido
     await p.focus('.ex[data-ix="0"] [data-a=info]');await p.keyboard.press('Enter');
-    ok(await p.locator('#modal.on [role=dialog][aria-modal=true]').count()===1,'modal com semântica de diálogo');
+    ok(await ate(()=>document.querySelector('#modal.on [role=dialog][aria-modal=true]')),'modal com semântica de diálogo');
     for(let k=0;k<8;k++)await p.keyboard.press('Tab');
     ok(await p.evaluate(()=>document.querySelector('#mbx').contains(document.activeElement)),'Tab não sai do modal');
     await p.keyboard.press('Escape');
-    ok(await p.evaluate(()=>document.activeElement.dataset.a==='info'),'foco volta para quem abriu o modal');
-    await p.focus('.ex[data-ix="1"] [data-a=info]');await p.keyboard.press('Enter');
+    ok(await ate(()=>document.activeElement.dataset.a==='info'),'foco volta para quem abriu o modal');
+    await p.focus('.ex[data-ix="1"] [data-a=info]');await p.keyboard.press('Enter');await p.waitForSelector('#modal.on .anim-g');
     await p.evaluate(()=>dispatchEvent(new HashChangeEvent('hashchange')));// a tela redesenha com o modal aberto
     await p.keyboard.press('Escape');
-    ok(await p.evaluate(()=>document.activeElement.dataset.a==='info'&&document.activeElement.closest('[data-ix]').dataset.ix==='1'),'foco volta mesmo se a tela foi redesenhada com o modal aberto');
+    ok(await ate(()=>document.activeElement.dataset.a==='info'&&document.activeElement.closest('[data-ix]').dataset.ix==='1'),'foco volta mesmo se a tela foi redesenhada com o modal aberto');
     await p.focus('.ex[data-ix="1"] [data-a=add-set]');await p.keyboard.press('Enter');
     ok(await p.evaluate(()=>document.activeElement.dataset.a==='add-set'&&document.activeElement.closest('[data-ix]').dataset.ix==='1'),'foco preservado depois de redesenhar');
 
@@ -184,7 +186,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     await p.focus('.lib button[data-e=rosca-direta]');await p.keyboard.press('Enter');await p.waitForSelector('#modal.on #vurl');
     await p.fill('#vurl','https://youtu.be/dQw4w9WgXcQ');await p.press('#vurl','Enter');await p.waitForSelector('#modal .yt-capa');
     await p.keyboard.press('Escape');
-    ok(await p.evaluate(()=>document.activeElement.dataset.e==='rosca-direta'),'depois de salvar vídeo, o foco volta para o exercício');
+    ok(await ate(()=>document.activeElement.dataset.e==='rosca-direta'),'depois de salvar vídeo, o foco volta para o exercício');
     const largura=await p.evaluate(()=>document.documentElement.scrollWidth);
     ok(largura<=390,'sem rolagem horizontal em 390px');
 

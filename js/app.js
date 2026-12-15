@@ -1,6 +1,7 @@
 import {MUS,DIAS,LIB,it,DEF} from './dados.js';
 import {midiaModal,miniatura,blocoVideo,ligarMidia,salvarVideo} from './midia.js';
 import {telaLigada,backupCard,ligarPwa} from './pwa.js';
+import {ligarGestos,G} from './gestos.js';
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,7 +51,9 @@ function modal(html){
  m.classList.add('on');document.body.classList.add('mo');fora().forEach(e=>e&&(e.inert=true));
  const f=bx.querySelector('button,input,select,textarea,a[href]');f&&f.focus();
 }
-function closeM(){
+// fechar passa pelo gestos.js: o detalhe encolhe de volta ao card de origem
+function closeM(){G.fechar(closeM0)}
+function closeM0(){
  const m=$('#modal');if(!m.classList.contains('on'))return;m.classList.remove('on');document.body.classList.remove('mo');fora().forEach(e=>e&&(e.inert=false));
  // quem abriu pode ter sido redesenhado enquanto o modal estava aberto: procura o equivalente pela mesma chave do render()
  let r=modal.ret;const k=modal.retK;modal.ret=modal.retK=null;
@@ -308,9 +311,9 @@ document.addEventListener('click',ev=>{
  case'm-x':closeM();break;
  case'ask-ok':closeM();ask.fn&&ask.fn();break;
  case'pick':pick=b.dataset.p;render();break;
- case'start':startPlan(b.dataset.p);break;
+ case'start':G.metamorfose(()=>startPlan(b.dataset.p));break;
  case'start-free':startPlan(null);break;
- case'info':info(b.dataset.e);break;
+ case'info':G.abrir(b,()=>info(b.dataset.e));break;
  case'check':check(ix,+tr.dataset.si,b);break;
  case'step':if(stepHeld)stepHeld=false;else step(b);break;
  case'undo':{const u=toast.u;toast.u=null;clearTimeout(toast.t);$('#toast').classList.remove('on');u&&u();break}
@@ -319,8 +322,11 @@ document.addEventListener('click',ev=>{
   toast(`Série ${n+1} removida${t.done?' (estava feita)':''}`,()=>{if(active&&active.items.includes(i)){i.sets.splice(n,0,t);saveA();render()}})}break}
  case'rm-ex':{const it0=active.items.splice(ix,1)[0];if(rest&&rest.ix===ix)stopRest();saveA();render();
   toast('Exercício tirado do treino',()=>{if(active&&!active.items.includes(it0)){active.items.splice(Math.min(ix,active.items.length),0,it0);saveA();render()}});break}
+ case'rm-si':{const i=active.items[ix],si=+tr.dataset.si;if(!i||!i.sets[si])break;if(i.sets.length<2){toast('Fica pelo menos 1 série. Pra tirar o exercício, use "Tirar exercício".');break}
+  const t=i.sets.splice(si,1)[0];if(rest&&rest.ix===ix&&rest.si===si)stopRest();saveA();render();
+  toast(`Série ${si+1} apagada${t.done?' (estava feita)':''}`,()=>{if(active&&active.items.includes(i)){i.sets.splice(Math.min(si,i.sets.length),0,t);saveA();render()}});break}
  case'add-ex':addExActive($('#addex').value);break;
- case'cancel':ask('Descartar o treino em andamento? Nada será salvo.','Descartar',()=>{active=null;saveA();stopRest();render()});break;
+ case'cancel':ask('Descartar o treino em andamento? Nada será salvo.','Descartar',()=>G.metamorfose(()=>{active=null;saveA();stopRest();render()}));break;
  case'finish':finish();break;
  case'rest-15':if(rest){rest.end-=15000;rest.total=Math.max(1,rest.total-15);saveA();tickRest()}break;
  case'rest+15':if(rest){rest.end+=15000;rest.total+=15;saveA();tickRest()}break;
@@ -404,6 +410,7 @@ function start(data){
  window.claude?.hot?.snapshot?.(()=>({active}));
  ligarMidia({R:()=>R,saveR,render,toast,info,exById});
  ligarPwa({modal,fechar:closeM,aviso:t=>toast(t)});
+ ligarGestos({fechar:closeM});
  route();cloud();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
