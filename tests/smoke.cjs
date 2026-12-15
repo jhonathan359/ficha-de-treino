@@ -34,6 +34,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     await p.click('[data-a=trocar]');await p.click('[data-a=pick][data-p=A]');await p.click('[data-a=start]');await p.waitForSelector('.ex[data-ix="0"] .ex-mini');
     ok(await p.locator('.ex[data-ix="0"] .ex-mini .anim-p img.q').count()===2,'miniatura animada no card do exercício');
     await p.click('.ex[data-ix="0"] .ex-mini');ok(await ate(()=>document.querySelector('#modal.on .anim-g')),'tocar na miniatura abre o modal');
+    ok(await p.locator('#mbx > .g-alca:first-child').count()===1,'sheet com alça para arrastar (js/gestos.js)');
     await p.click('#mbx [data-a=m-x]');await ate(()=>!document.querySelector('#modal.on'));
     await p.fill('#w-0-0','60');await p.fill('#r-0-0','10');
     await p.click(serie(0,0)+' [data-a=check]');

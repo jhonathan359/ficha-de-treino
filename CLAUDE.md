@@ -9,9 +9,10 @@ App web (PT-BR) de acompanhamento de academia. Sem build: HTML + CSS + ES module
 - `js/midia.js` — animação de execução (2 quadros, Everkinetic em `assets/exercicios/`, fotos remotas do free-exercise-db como fallback). `js/video.js` — player do YouTube (links em `R.videos`).
 - `js/app.js` — estado, telas (`vHoje`, `vAtivo`, `vSemana`, `vLib`, `vProg`), ações (delegação por `data-a`/`data-f`) e armazenamento.
 - `js/uso.js` — contador de uso por ação (`ficha.uso`) e nível de movimento de cada ação (ver "Movimento e frequência de uso").
+- `js/gestos.js` + `css/gestos.css` — gestos e transições: card que cresce até o detalhe e volta (`G.abrir`/`G.fechar`, View Transitions com fallback FLIP), metamorfose do card do dia na tela de treino (`G.metamorfose`), alça do sheet com arremesso, swipe na série (direita = ✓, esquerda = apagar com Desfazer), elástico nos scrollers internos (fora do iOS) e carrossel da semana. Só `transform`/`opacity`; consulta `nivelMovimento`.
 - `js/pwa.js` — registro do service worker, aviso de versão nova, tela ligada no treino (Wake Lock) e backup (exportar/importar).
 - `sw.js` + `manifest.webmanifest` + `icons/` — PWA. Mudou arquivo do app shell ou criou arquivo em `js/`? Inclua em `PRECACHE` e suba `VERSAO` no `sw.js`. `assets/` é cacheado sozinho (cache-first); pasta nova em `assets/exercicios/` entra também em `ILUSTRACOES` no `sw.js` (baixadas na instalação para funcionar offline). O `tests/pwa.cjs` confere as duas listas.
-- `tests/smoke.cjs`, `tests/pwa.cjs` e `tests/leis.cjs` — testes ponta a ponta com Playwright. `npm test`. O `leis.cjs` confere alvos ≥ 44px, a ação principal na metade de baixo, o número de opções da tela inicial e o tempo de resposta com CPU 4x (`tests/medir.cjs`, que também mede outra versão do app).
+- `tests/smoke.cjs`, `tests/pwa.cjs`, `tests/leis.cjs` e `tests/gestos.cjs` (toque simulado em 390px) — testes ponta a ponta com Playwright. `npm test`. O `leis.cjs` confere alvos ≥ 44px, a ação principal na metade de baixo, o número de opções da tela inicial e o tempo de resposta com CPU 4x (`tests/medir.cjs`, que também mede outra versão do app).
 - `docs/` — pesquisa, backlog e relatórios de QA/UX.
 
 ## Regras
