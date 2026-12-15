@@ -145,10 +145,14 @@ function fechar(fn){
  // fechou no meio da abertura: a mesma animação volta para trás, do ponto em que estava
  if(st.fase==='abrindo'&&st.vt){
   const as=animsVT(),vt=st.vt;st.fase='fechando';const tk=trans();
-  const feito=()=>{if(st.vt===vt)st.vt=null;nomear(partesDestino(),false);fn();fim();fimTrans(tk)};
+  let pronto=false;
+  const feito=()=>{if(pronto)return;pronto=true;if(st.vt===vt)st.vt=null;nomear(partesDestino(),false);fn();fim();fimTrans(tk)};
+  // rede de segurança: se a transição terminar/for desmontada antes de a volta acabar (corrida com o último quadro),
+  // as animações são canceladas sem 'finish' — fecha assim mesmo (antes o modal ficava aberto e o foco não voltava)
+  vt.finished.then(feito,feito);
   if(!as.length){try{vt.skipTransition()}catch(e){}vt.updateCallbackDone.then(feito,feito);return}
   let falta=as.length;const um=()=>{if(--falta===0)feito()};
-  as.forEach(a=>{a.addEventListener('finish',um,{once:true});a.updatePlaybackRate(-T_ABRIR/T_FECHAR);if(a.playState!=='running')a.play()});
+  as.forEach(a=>{a.addEventListener('finish',um,{once:true});a.addEventListener('cancel',feito,{once:true});a.updatePlaybackRate(-T_ABRIR/T_FECHAR);if(a.playState!=='running')a.play()});
   return;
  }
  if(st.fase==='abrindo'&&st.anim){
