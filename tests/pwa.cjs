@@ -13,12 +13,12 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
   await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:srv.url});
   // Wake Lock simulado para contar pedidos e liberações.
   await ctx.addInitScript(()=>{window.__trava={pedidos:0,soltas:0};Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{__trava.pedidos++;const t=new EventTarget();t.release=async()=>{__trava.soltas++;t.dispatchEvent(new Event('release'))};return t}}})});
-  const p=await ctx.newPage();
+  await require('./perfil.cjs')(ctx);const p=await ctx.newPage();
   const erros=[];p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/fonts\.g|ERR_INTERNET_DISCONNECTED/.test(m.text()+(m.location().url||''))&&erros.push(m.text()+' '+(m.location().url||'')));
   try{
     // Primeira visita: o SW instala com a página já aberta (módulos carregados antes dele).
     // Sem recarregar online, a próxima abertura offline tem que funcionar: todo módulo de js/ precisa estar no PRECACHE.
-    {const c0=await b.newContext({viewport:{width:360,height:740},deviceScaleFactor:1});const p0=await c0.newPage();
+    {const c0=await b.newContext({viewport:{width:360,height:740},deviceScaleFactor:1});await require('./perfil.cjs')(c0);const p0=await c0.newPage();
       await p0.goto(base+'#hoje');await p0.waitForSelector('[data-a=trocar]');
       await p0.evaluate(async()=>{const r=await navigator.serviceWorker.ready;if(r.active.state!=='activated')await new Promise(ok=>r.active.addEventListener('statechange',ok))});
       await c0.setOffline(true);await p0.reload();
@@ -58,7 +58,8 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
     await p.keyboard.press('Escape');
     await p.goto(base+'#hoje');await p.waitForSelector('[data-a=trocar]');
     await p.click('[data-a=trocar]');await p.click('[data-a=pick][data-p=C]');await p.click('[data-a=start]');await p.waitForSelector('#w-0-0');
-    await p.waitForFunction(()=>{const i=document.querySelector('.ex[data-ix="0"] .ex-mini img.q0');return i&&i.complete});
+    // a miniatura ganha o src depois do 1º quadro (js/midia.js, soltarMiniaturas)
+    await p.waitForFunction(()=>{const i=document.querySelector('.ex[data-ix="0"] .ex-mini img.q0');return i&&i.getAttribute('src')&&i.complete});
     ok(await p.evaluate(()=>document.querySelector('.ex[data-ix="0"] .ex-mini img.q0').naturalWidth>0),'treino começa offline com a miniatura do exercício');
     await p.click('[data-a=cancel]');await p.click('[data-a=ask-ok]');
     await ctx.setOffline(false);await p.evaluate(()=>{__trava.pedidos=0;__trava.soltas=0});
@@ -95,7 +96,7 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
       await p.setInputFiles('#bk-arq',{name:nome,mimeType:'application/json',buffer:Buffer.from(txt)});
       await p.waitForSelector('#modal.on');
       ok(/Não deu para importar/.test(await p.textContent('#mbx')),'erro ao importar '+nome);
-      ok(await p.locator('#mbx[role=dialog][aria-modal=true]').count()===1&&await p.evaluate(()=>document.querySelector('.wrap').inert),'modal do backup é um diálogo com o fundo inerte');
+      ok(await p.locator('#mbx[role=dialog][aria-modal=true]').count()===1&&await p.waitForFunction(()=>document.querySelector('.wrap').inert,null,{timeout:2000}).then(()=>true,()=>false),'modal do backup é um diálogo com o fundo inerte');
       await p.click('#mbx [data-a=m-x]');
       ok(await p.evaluate(()=>localStorage.getItem('ficha.v1'))===antes,'dados intactos após '+nome);
     }

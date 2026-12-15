@@ -17,7 +17,7 @@ const resposta=(p,sel)=>p.evaluate(sel=>new Promise(fim=>{
 }),sel);
 async function pagina(b,srv,op){
   const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,...op});
-  const p=await ctx.newPage();p.erros=[];
+  await require('./perfil.cjs')(ctx);const p=await ctx.newPage();p.erros=[];
   p.on('pageerror',e=>p.erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/fonts\.g/.test(m.text())&&p.erros.push(m.text()));
   await p.route(u=>!u.href.startsWith(srv.url),r=>r.fulfill(r.request().resourceType()==='image'?{status:200,contentType:'image/png',body:PNG}:{status:200,body:''}));
   return{ctx,p};
@@ -102,8 +102,8 @@ async function pagina(b,srv,op){
     await p.click('#mbx [data-a=m-x]');
 
     // Salvar: criar exercício e adicionar ficha ganham o ✓
-    ok(await resposta(p,'nav a[data-v=exercicios]')<100,'trocar de aba: DOM muda em < 100ms');
-    await p.waitForSelector('[data-a=new-ex]');
+    ok(await resposta(p,'nav a[data-v=semana]')<100,'trocar de aba: DOM muda em < 100ms');
+    await p.click('a.bt-lib');await p.waitForSelector('[data-a=new-ex]');
     await p.click('[data-a=new-ex]');await p.fill('#nn','Pulldown corda');await p.click('[data-a=save-ex]');
     ok(await p.waitForSelector('.mv-fantasma.mv-sucesso',{timeout:500}).then(()=>true,()=>false),'Criar exercício: botão vira ✓ com sucesso');
     await p.goto(srv.url+'/index.html#semana');await p.waitForSelector('[data-a=add-plan]');
@@ -123,12 +123,12 @@ async function pagina(b,srv,op){
     const r=await pagina(b,srv,{reducedMotion:'reduce'});const q=r.p;
     await r.ctx.addInitScript(()=>{window.__max={ms:0,o:''};const f=()=>{for(const a of document.getAnimations()){const t=a.effect&&a.effect.getComputedTiming();const e=t?t.endTime:0;if(e>__max.ms)__max={ms:e,o:(a.animationName||a.transitionProperty||'waapi')+' '+(a.effect.target&&(a.effect.target.className||a.effect.target.tagName))}}requestAnimationFrame(f)};requestAnimationFrame(f)});
     await q.goto(srv.url+'/index.html#hoje');await q.waitForSelector('[data-a=start],[data-a=trocar]');
-    await q.click('nav a[data-v=progresso]');await q.click('nav a[data-v=exercicios]');await q.waitForSelector('.lib button');
+    await q.click('nav a[data-v=progresso]');await q.click('nav a[data-v=semana]');await q.click('a.bt-lib');await q.waitForSelector('.lib button');
     await q.click('.lib button[data-e=supino]');await q.waitForSelector('#modal.on');await q.click('#mbx [data-a=m-x]');
     await q.click('nav a[data-v=hoje]');await comecar(q);
     await q.fill('#w-0-0','60');await q.fill('#r-0-0','10');await q.click('.ex[data-ix="0"] .set[data-si="0"] [data-a=check]');
     await espera(1100);await q.click('[data-a=finish]');await espera(1400);await q.click('#mbx [data-a=m-x]');
-    await q.click('nav a[data-v=exercicios]');await q.click('[data-a=new-ex]');await q.fill('#nn','X');await q.click('[data-a=save-ex]');await espera(300);
+    await q.click('nav a[data-v=semana]');await q.click('a.bt-lib');await q.click('[data-a=new-ex]');await q.fill('#nn','X');await q.click('[data-a=save-ex]');await espera(300);
     const mx=await q.evaluate(()=>__max);
     ok(mx.ms<=150,`com movimento reduzido nenhuma animação passa de 150ms (maior: ${Math.round(mx.ms)}ms ${mx.o})`);
     ok(await q.locator('canvas.confete').count()===0,'sem confete com movimento reduzido');

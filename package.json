@@ -4,10 +4,11 @@
   "version": "0.1.0",
   "description": "App web de acompanhamento de treino de academia (PT-BR).",
   "scripts": {
-    "test": "node tests/smoke.cjs && node tests/pwa.cjs && node tests/leis.cjs && node tests/movimento.cjs && node tests/gestos.cjs",
+    "test": "node tests/smoke.cjs && node tests/pwa.cjs && node tests/leis.cjs && node tests/movimento.cjs && node tests/gestos.cjs && node tests/par.cjs",
     "dev": "python3 -m http.server 8080"
   },
   "devDependencies": {
     "playwright": "1.63.0"
-  }
+  },
+  "type": "module"
 }

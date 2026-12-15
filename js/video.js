@@ -75,6 +75,10 @@ export function blocoVideo(x,url,erro){
  if(ok)return `<section class="vid" aria-label="Vídeo"><h3>Seu vídeo</h3>${player(yt,x)}
   <div class="row vid-ln"><a class="sm-t" href="${esc(watchUrl(yt))}" target="_blank" rel="noopener">Abrir no YouTube ↗</a><span class="sp"></span><a class="sm-t" href="${esc(buscaUrl(x))}" target="_blank" rel="noopener">Buscar outros ↗</a></div>
   <details class="vid-tr"${erro?' open':''}><summary>Trocar ou remover vídeo</summary>${campo(x,url,erro)}<button class="sm gh" data-a="yt-rm" data-e="${esc(x.id)}">Remover vídeo</button></details></section>`;
+ // sem link salvo: o vídeo sugerido do exercício (x.yt, trazido do "Treino a dois"), com o campo pra trocar
+ if(!url&&x.yt&&ID.test(x.yt)){const v={id:x.yt,start:0};return `<section class="vid" aria-label="Vídeo"><h3>Vídeo sugerido</h3>${player(v,x)}
+  <div class="row vid-ln"><a class="sm-t" href="${esc(watchUrl(v))}" target="_blank" rel="noopener">Abrir no YouTube ↗</a><span class="sp"></span><a class="sm-t" href="${esc(buscaUrl(x))}" target="_blank" rel="noopener">Buscar outros ↗</a></div>
+  <details class="vid-tr"${erro?" open":""}><summary>Colar outro vídeo</summary>${campo(x,url,erro)}</details></section>`}
  const ext=/^https:\/\//i.test(url)?`<p><a href="${esc(url)}" target="_blank" rel="noopener">Abrir seu vídeo salvo ↗</a></p>`:'';
  return `<section class="vid" aria-label="Vídeo"><h3>Vídeo</h3>${ext}
   <a class="bt-yt" href="${esc(buscaUrl(x))}" target="_blank" rel="noopener">Buscar vídeo no YouTube ↗</a>

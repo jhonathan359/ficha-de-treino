@@ -53,13 +53,25 @@ async function cenario(p,url,{vezes=3}={}){
   await p.keyboard.press('Escape');
   await vez('abrir Progresso (51 treinos)',async()=>{const r=await medir(p,'nav a[data-v=progresso]',`location.hash==='#progresso'&&document.querySelector('#chart')`);
     await medir(p,'nav a[data-v=semana]',`location.hash==='#semana'`);return r});
+  // começar treino: sem treino em andamento, escolhe a ficha A e toca em "Começar treino"
+  // (CPU normal para recarregar; 4x só no clique medido)
+  await vez('começar treino',async()=>{
+    await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});
+    await p.evaluate(()=>localStorage.removeItem('ficha.ativo'));
+    await p.goto(url+'#hoje');await p.reload();await p.waitForSelector('[data-a=trocar]');
+    await p.click('[data-a=trocar]');await p.waitForSelector('#modal.on [data-a=pick][data-p=A]');
+    await p.click('[data-a=pick][data-p=A]');await p.waitForSelector('[data-a=start][data-p=A]');
+    await p.waitForFunction(()=>!document.querySelector('#modal.on'));await p.waitForTimeout(300);
+    await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+    return medir(p,'[data-a=start]','document.querySelector(\'#app .bar\')');
+  });
   await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});
   return R;
 }
 const tabela=R=>Object.entries(R).map(([k,v])=>`  ${k.padEnd(30)} pinta ${v.pinta.toFixed(0).padStart(4)} ms · completa ${v.completa.toFixed(0).padStart(4)} ms · handler ${v.sync.toFixed(1)} ms`).join('\n');
 async function rodar(url){
   const {chromium}=require('playwright');const b=await chromium.launch();
-  try{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+  try{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});await require('./perfil.cjs')(p);
     await p.route(u=>!u.href.startsWith(new URL(url).origin),r=>r.fulfill({status:200,body:''}));
     console.log(tabela(await cenario(p,url)))}finally{await b.close()}
 }

@@ -3,7 +3,8 @@
 // O app.js só importa este módulo e chama telaLigada() e backupCard().
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const LS = 'ficha.v1';
+// chave dos dados de quem está logado (js/par.js: o dono dos dados antigos usa ficha.v1); o app.js passa em ligarPwa({chave})
+const LS = () => (ui.chave ? ui.chave() : 'ficha.v1');
 const FORMATO = 'ficha-de-treino', VERSAO_BACKUP = 1;
 
 // Por padrão usa versões simples de aviso/modal; o app.js liga as dele (ligarPwa),
@@ -76,7 +77,7 @@ export function backupCard() {
  <div class="row" style="margin-top:10px"><button data-a="bk-exp">Exportar dados</button><button data-a="bk-imp">Importar dados</button><button class="gh" data-a="bk-copiar">Copiar JSON</button></div>
  <input type="file" id="bk-arq" accept="application/json,.json" hidden></div>`;
 }
-const lerAtual = () => { try { return JSON.parse(localStorage.getItem(LS) || 'null') } catch (e) { return null } };
+const lerAtual = () => { try { return JSON.parse(localStorage.getItem(LS()) || 'null') } catch (e) { return null } };
 const hoje = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
 const conta = d => `${d.S.length} ${d.S.length === 1 ? 'treino' : 'treinos'}, ${Object.keys(d.R.plans).length} ${Object.keys(d.R.plans).length === 1 ? 'ficha' : 'fichas'}`;
 
@@ -151,10 +152,13 @@ document.addEventListener('click', async ev => {
     case 'bk-imp': { const i = $('#bk-arq'); if (i) { i.value = ''; i.click(); } break; }
     case 'bk-ok': {
       if (!pendente) break;
-      const atual = localStorage.getItem(LS);
+      const atual = localStorage.getItem(LS());
       try {
-        if (atual) localStorage.setItem(LS + '.antes-importar', atual); // cópia de segurança
-        localStorage.setItem(LS, JSON.stringify({ R: pendente.R, S: pendente.S }));
+        if (atual) localStorage.setItem(LS() + '.antes-importar', atual); // cópia de segurança
+        localStorage.setItem(LS(), JSON.stringify({ R: pendente.R, S: pendente.S, tp: Date.now() }));
+        // semana, vídeos e exercícios próprios são dos dois (ficha.par): o backup vale também pra eles
+        const par = JSON.parse(localStorage.getItem('ficha.par') || 'null');
+        if (par) localStorage.setItem('ficha.par', JSON.stringify(Object.assign(par, { week: pendente.R.week, videos: pendente.R.videos, custom: pendente.R.custom, t: Date.now() })));
       } catch (e) { fechar(); aviso('Não consegui salvar: espaço cheio no aparelho.'); break; }
       sessionStorage.setItem('ficha.importou', conta(pendente));
       pendente = null; fechar(); location.reload();

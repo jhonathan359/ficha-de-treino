@@ -6,7 +6,7 @@ const ok=(c,m)=>{if(!c)throw new Error('Falhou: '+m);console.log('  ✓ '+m)};
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
   const srv=await servidor();const b=await chromium.launch();
-  const p=await b.newPage({viewport:{width:390,height:844}});
+  const p=await b.newPage({viewport:{width:390,height:844}});await require('./perfil.cjs')(p);
   const erros=[];p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/fonts\.g/.test(m.text())&&!/^https:\/\/raw\.githubusercontent/.test(m.location().url||'')&&erros.push(m.text()));
   // Sem rede externa: imagens remotas viram um PNG de 1px, páginas viram HTML vazio.
   const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
@@ -152,6 +152,9 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     ok(/free-exercise-db/.test(await p.textContent('#modal .mid-cr')),'crédito das fotos visível');
     await p.click('#modal [data-a=mid-fonte][data-f-mid=ilu]');
     // YouTube: link inválido mostra erro, link válido vira miniatura e depois iframe
+    // exercício com vídeo sugerido (trazido do "Treino a dois"): toca aqui, e o campo pra colar outro fica no "Colar outro vídeo"
+    ok(/Vídeo sugerido/.test(await p.textContent('#modal .vid h3'))&&/jquULgHfNh8/.test(await p.locator('#modal .yt-capa').getAttribute('data-yt')),'vídeo sugerido do supino no detalhe');
+    await p.click('#modal .vid-tr summary');
     await p.fill('#vurl','isso não é link');await p.click('#modal [data-a=save-v]');
     ok((await p.textContent('#verr')).length>10&&await p.locator('#modal.on').count()===1,'link inválido mostra erro');
     await p.fill('#vurl','https://www.youtube.com/watch?v=abc');await p.click('#modal [data-a=save-v]');
@@ -183,16 +186,16 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('ficha.v1')).R.videos.supino)==='https://www.youtube.com/watch?v=dQw4w9WgXcQ','link http do YouTube salvo como https');
     await p.click('#mbx [data-a=m-x]');
     // dado salvo (backup/nuvem) com link que não é https nunca vira <a href>
-    await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('ficha.v1'));d.R.videos.crucifixo='javascript:alert(1)';localStorage.setItem('ficha.v1',JSON.stringify(d))});
+    await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('ficha.v1'));d.R.videos.crucifixo='javascript:alert(1)';localStorage.setItem('ficha.v1',JSON.stringify(d));const q=JSON.parse(localStorage.getItem('ficha.par'));q.videos.crucifixo='javascript:alert(1)';localStorage.setItem('ficha.par',JSON.stringify(q))});
     await p.reload();await p.waitForSelector('.lib button');
     await p.click('.lib button[data-e=crucifixo]');await p.waitForSelector('#modal.on .vid');
     ok(await p.locator('#modal a[href^="javascript"]').count()===0,'link salvo sem https não vira link clicável');
     await p.click('#mbx [data-a=m-x]');await ate(()=>!document.querySelector('#modal.on'));
     // salvar vídeo redesenha a tela com o modal aberto: ao fechar, o foco volta para o exercício certo
-    await p.focus('.lib button[data-e=rosca-direta]');await p.keyboard.press('Enter');await p.waitForSelector('#modal.on #vurl');
+    await p.focus('.lib button[data-e=rosca-alt]');await p.keyboard.press('Enter');await p.waitForSelector('#modal.on #vurl');
     await p.fill('#vurl','https://youtu.be/dQw4w9WgXcQ');await p.press('#vurl','Enter');await p.waitForSelector('#modal .yt-capa');
     await p.keyboard.press('Escape');
-    ok(await ate(()=>document.activeElement.dataset.e==='rosca-direta'),'depois de salvar vídeo, o foco volta para o exercício');
+    ok(await ate(()=>document.activeElement.dataset.e==='rosca-alt'),'depois de salvar vídeo, o foco volta para o exercício');
     const largura=await p.evaluate(()=>document.documentElement.scrollWidth);
     ok(largura<=390,'sem rolagem horizontal em 390px');
 
@@ -205,7 +208,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
 
     // dados antigos (com 0 kg do bug B1) + recorde na hora, a 360px e com movimento reduzido
     const ctx=await b.newContext({viewport:{width:360,height:740},reducedMotion:'reduce'});
-    const q=await ctx.newPage();
+    await require('./perfil.cjs')(ctx);const q=await ctx.newPage();
     q.on('pageerror',e=>erros.push(e.message));q.on('console',m=>m.type()==='error'&&!/fonts\.g/.test(m.text())&&erros.push(m.text()));
     await q.goto(srv.url+'/index.html#hoje');
     await q.evaluate(()=>{const d=Date.now()-864e5,k=new Date(d).toISOString().slice(0,10);
@@ -225,6 +228,46 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     ok(a2.S[0].items[1].sets[0].w===0,'histórico antigo continua intacto');
     ok(await q.evaluate(()=>document.documentElement.scrollWidth)<=360,'sem rolagem horizontal em 360px');
     await ctx.close();
+
+    // ===== Dois perfis no mesmo aparelho (sem Supabase): login por PIN, progressão e a dupla =====
+    {const c2=await b.newContext({viewport:{width:390,height:844}});const r=await c2.newPage();// sem perfil salvo: pede login
+     r.on('pageerror',e=>erros.push(e.message));r.on('console',m=>m.type()==='error'&&!/fonts\.g/.test(m.text())&&erros.push(m.text()));
+     await r.route(u=>!u.href.startsWith(srv.url),x=>x.fulfill({status:200,body:''}));
+     await r.goto(srv.url+'/index.html#hoje');await r.waitForSelector('#login:not([hidden]) [data-lg=perfil]');
+     ok(await r.locator('[data-lg=perfil]').count()===2,'login: escolhe entre os dois perfis do config.js');
+     const pin=async d=>{for(const n of d)await r.click(`[data-lg=n][data-n="${n}"]`)};
+     await r.click('[data-lg=perfil][data-u=ela]');await pin('1111');
+     ok(/PIN errado/.test(await r.textContent('#lg-msg'))&&await r.locator('#login:not([hidden])').count()===1,'PIN errado não entra');
+     await pin('4321');await r.waitForSelector('#login[hidden]',{state:'attached'});await r.waitForSelector('[data-a=trocar]');
+     ok(await r.evaluate(()=>JSON.parse(localStorage.getItem('ficha.perfil'))==='ela'&&JSON.parse(localStorage.getItem('ficha.dono'))==='ela'),'PIN certo entra; primeiro perfil do aparelho fica com as chaves de sempre');
+     await r.click('[data-a=trocar]');await r.click('[data-a=pick][data-p=A]');await r.click('[data-a=start]');await r.waitForSelector('#w-0-0');
+     ok(await r.locator('.ex[data-ix="0"] .set[data-si]').count()===2&&/Começo/.test(await r.textContent('.ex[data-ix="0"] .sug')),'modo iniciante: 2 séries e recado de começo');
+     await r.goto(srv.url+'/index.html#progresso');await r.waitForSelector('#conta [data-a=sair]');
+     await r.click('#conta [data-a=sair]');await r.click('[data-a=ask-ok]');await r.waitForSelector('#login:not([hidden]) [data-lg=perfil]');
+     ok(true,'"Trocar de perfil" volta pro login');
+     // histórico do Ele: supino 4 × 60 × 10 (topo da faixa 6-10) → sobe carga
+     await r.evaluate(()=>{const t=Date.now()-2*864e5,d=new Date(t),p=n=>String(n).padStart(2,'0');localStorage.setItem('ficha.v1.ele',JSON.stringify({S:[{id:'h1',date:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),start:t,end:t+3e6,plan:'A',name:'Treino A',items:[{ex:'supino',sets:[0,1,2,3].map(()=>({w:60,r:10}))}]}]}))});
+     await r.click('[data-lg=perfil][data-u=ele]');await pin('1234');await r.waitForSelector('[data-a=start],[data-a=trocar]');
+     ok(await r.evaluate(()=>JSON.parse(localStorage.getItem('ficha.v1.ele')).S.length===1),'segundo perfil tem a sua chave (ficha.v1.ele)');
+     ok(/Ela: 0\/\d+ séries/.test(await r.textContent('.hero')),'tela inicial mostra como o outro está no treino');
+     await r.click('[data-a=start]');await r.waitForSelector('#w-0-0');
+     ok(await r.evaluate(()=>new Promise(k=>requestAnimationFrame(()=>setTimeout(()=>k(!!localStorage.getItem('ficha.ativo.ele')),0)))),'treino do segundo perfil em ficha.ativo.ele');
+     ok(/Sobe carga/.test(await r.textContent('.ex[data-ix="0"] .sug'))&&await r.getAttribute('#w-0-0','placeholder')==='62,5','progressão: bateu o topo em todas, sobe 2,5 kg (62,5)');
+     ok(await r.getAttribute('#r-0-0','placeholder')==='6','progressão: reps voltam pro piso da faixa');
+     ok(/Juntos: Ela faz 2 × 10/.test(await r.textContent('.ex[data-ix="0"] .duo')),'card mostra o que o outro faz no mesmo exercício');
+     ok(/Ela: 0\/\d+ séries/.test(await r.textContent('#bpg')),'barra do treino mostra o progresso do outro');
+     await r.click('[data-a=check-cur]');
+     ok(await r.evaluate(()=>new Promise(k=>requestAnimationFrame(()=>setTimeout(()=>k(JSON.parse(localStorage.getItem('ficha.ativo.ele')).items[0].sets[0].w),0))))==='62,5','✓ usa a carga da progressão');
+     // editar a ficha do outro no mesmo aparelho não apaga a semana nem quebra o perfil dele
+     await r.goto(srv.url+'/index.html#semana');await r.waitForSelector('#wd1');
+     await r.click('[data-a=ed-p][data-u=ela]');await r.click('[data-a=add-plan]');await r.waitForSelector('details.ficha[data-p=D]');
+     await r.click('[data-p=A] > summary');await r.click('[data-p=A] .it[data-ix="0"] [data-a=cp-it]').catch(()=>{});
+     ok(await r.evaluate(()=>{const v=JSON.parse(localStorage.getItem('ficha.v1'));return!!(v&&v.R&&v.R.plans&&v.R.plans.D)}),'nova ficha criada pros dois (ficha do outro salva na chave dele)');
+     await r.goto(srv.url+'/index.html#progresso');await r.click('#conta [data-a=sair]');await r.click('[data-a=ask-ok]');
+     await r.waitForSelector('[data-lg=perfil][data-u=ela]');await r.click('[data-lg=perfil][data-u=ela]');await pin('4321');
+     await r.goto(srv.url+'/index.html#semana');await r.waitForSelector('#wd1');
+     ok(await r.locator('details.ficha[data-p=D]').count()===1&&await r.locator('.week, #wd1').count()>0,'o outro entra e vê a ficha nova, sem erro');
+     await c2.close()}
 
     ok(erros.length===0,'sem erros de console ('+erros.join(' | ')+')');
     console.log('Tudo certo.');
