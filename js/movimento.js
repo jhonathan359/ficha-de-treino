@@ -10,6 +10,10 @@
 const MOLA='cubic-bezier(.34,1.56,.64,1)',SAIDA='cubic-bezier(.2,.8,.2,1)',ENTRA='cubic-bezier(.16,1,.3,1)';
 const D={icone:150,relogio:180,valor:420,pico:750,cascata:170,passo:32,cascataMax:300,cortina:350,flash:600,rm:120};
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Frequência de uso (js/uso.js): 'cheio' | 'curto' (~1/3 do tempo) | 'nenhum'. Série e stepper: sempre 'nenhum'.
+import {nivelMovimento} from './uso.js';
+const nivel=acao=>{try{return nivelMovimento(acao)}catch(e){return RM()?'nenhum':'cheio'}};
+const escala=acao=>({cheio:1,curto:1/3,nenhum:0})[nivel(acao)];
 const $=s=>document.querySelector(s);
 
 /* ---------- utilitários ---------- */
@@ -82,6 +86,7 @@ function valorMudou(el){
  const agora=el.textContent,antes=ultimo.get(k);ultimo.set(k,agora);
  if(antes==null||antes===agora)return;
  const seg=el.id==='clk'||el.id==='rt';
+ if(el.id==='bpg'&&!escala('serie'))return;// contador muda ao marcar série: no treino nada mexe
  if(!seg&&$('#modal.on')&&!el.closest('#modal')){pendentes.push([el,antes,agora]);return}
  odometro(el,agora,{de:antes,dur:seg?D.relogio:D.valor});
  if(!seg)destaque(el.closest('.st')||el);
@@ -96,14 +101,16 @@ export function cascata(els,o={}){
   {duration:RM()?D.rm:dur,delay:RM()?0:Math.min(i*D.passo,max),easing:SAIDA,fill:'backwards'},'entra'));
  return vs.length;
 }
-let telaAnt=null;
+let telaAnt=null,telaAnt0=null;
 function telaDesenhada(){
  const app=$('#app');if(!app)return;
  app.removeAttribute('aria-busy');
  const ativo=!!app.querySelector(':scope > .bar'),chave=(location.hash||'#hoje')+(ativo?':ativo':'');
  if(chave===telaAnt)return;telaAnt=chave;
  if(ativo)return;
- cascata([...app.children].flatMap(c=>c.matches('.stats,.lib,.week')?[...c.children]:[c]));
+ const k=telaAnt0===null?1:escala('aba');telaAnt0=chave;if(!k)return;// primeira tela do app: sempre; trocar aba: conforme o uso
+ // a ação fixa (Começar treino) aparece na hora, fora da cascata
+ cascata([...app.children].filter(c=>!c.matches('.cta-fixa,.acao-fixa')).flatMap(c=>c.matches('.stats,.lib,.week')?[...c.children]:[c]),{dur:Math.round(D.cascata*k),total:Math.round(D.cascataMax*k)});
 }
 
 /* ---------- 3. feedback de salvar: esmagar e esticar + o texto vira ✓ ---------- */
@@ -173,7 +180,7 @@ document.addEventListener('click',ev=>{
  requestAnimationFrame(()=>{
   let n=null;try{n=b.isConnected?b:document.querySelector(k)}catch(e){}
   if(a==='check'){
-   if(!n)return;const row=n.closest('.set');
+   if(!n||!escala('serie'))return;// marcar série nunca anima (frequência de uso); o código fica para quem mudar a regraconst row=n.closest('.set');
    if(!feita&&row&&row.classList.contains('ok')){sucesso(n,{icone:true});autoPreenchido(row,antes)}
    else if(feita)morf(embrulha(n));
   }
@@ -248,24 +255,27 @@ function seloRecorde(s){
 const ETAPAS=['Somando volume…','Conferindo recordes…','Pronto!'];
 function resumo(res){
  const bx=res.closest('#mbx');if(!bx||res._mv)return;res._mv=1;
+ const k=escala('finalizar');if(!k)return;// virou rotina: resumo direto, sem cerimônia
+ res._k=k;
  res.classList.add('mv-esconde');
  const sk=document.createElement('div');sk.className='mv-esq';sk.setAttribute('aria-hidden','true');
  sk.innerHTML='<div class="sk sk-t"></div><div class="sk-lin"><div class="sk sk-st"></div><div class="sk sk-st"></div><div class="sk sk-st"></div></div><div class="sk sk-l"></div><div class="sk sk-l sk-c"></div><p class="mv-etapa"><span>'+ETAPAS[0]+'</span></p>';
  bx.append(sk);
  const et=sk.querySelector('.mv-etapa span');
  const passo=i=>()=>{if(!sk.isConnected)return;et.textContent=ETAPAS[i];morf(et)};
- setTimeout(passo(1),300);setTimeout(passo(2),580);
- setTimeout(()=>revela(res,sk),800);
+ setTimeout(passo(1),300*k);setTimeout(passo(2),580*k);
+ setTimeout(()=>revela(res,sk),800*k);
 }
 function revela(res,sk){
  if(!res.isConnected){sk.remove();return}
  const a=anima(sk,[{opacity:1},{opacity:0}],{duration:RM()?D.rm:150,fill:'forwards'});
  a?a.finished.then(()=>sk.remove(),()=>sk.remove()):sk.remove();
  res.classList.remove('mv-esconde');
- cascata([...res.children].flatMap(c=>c.matches('.stats,ul')?[...c.children]:[c]),{total:360});
- res.querySelectorAll('.st b').forEach((b,i)=>{const v=b.textContent;odometro(b,v,{de:v.replace(/\d/g,'0'),dur:D.pico,pico:true,atraso:60+i*40})});
+ const k=res._k||1;
+ cascata([...res.children].flatMap(c=>c.matches('.stats,ul')?[...c.children]:[c]),{total:Math.round(360*k),dur:Math.round(D.cascata*Math.max(k,.5))});
+ res.querySelectorAll('.st b').forEach((b,i)=>{const v=b.textContent;odometro(b,v,{de:v.replace(/\d/g,'0'),dur:Math.round(D.pico*k),pico:true,atraso:(60+i*40)*k})});
  res.querySelectorAll('li.pr').forEach((li,i)=>setTimeout(()=>seloRecorde(li),260+i*80));
- if(!RM())confete(bx(res));
+ if(!RM()&&k===1)confete(bx(res));
 }
 const bx=res=>res.closest('#mbx');
 export function confete(alvo){
@@ -302,7 +312,7 @@ const obs=new MutationObserver(recs=>{
  for(const r of recs){
   const t=r.target;
   if(r.type==='attributes'){
-   if(r.attributeName==='placeholder'){if(r.oldValue!==t.getAttribute('placeholder')&&r.oldValue!=null)destaque(t.closest('.stp')||t.closest('.fw,.fr'))}
+   if(r.attributeName==='placeholder'){if(escala('serie')&&r.oldValue!==t.getAttribute('placeholder')&&r.oldValue!=null)destaque(t.closest('.stp')||t.closest('.fw,.fr'))}
    else if(t.matches('nav a')){if(t.classList.contains('on')&&!/(^|\s)on(\s|$)/.test(r.oldValue||''))morf(t.querySelector('svg'))}
    else if(t.id==='modal'&&!t.classList.contains('on')&&/(^|\s)on(\s|$)/.test(r.oldValue||''))setTimeout(rolaPendentes,120);
    continue;

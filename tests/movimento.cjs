@@ -8,6 +8,8 @@ const ok=(c,m)=>{if(!c)throw new Error('Falhou: '+m);console.log('  ✓ '+m)};
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
 // Tempo entre o clique e a primeira mudança no DOM (o clique é disparado dentro da página).
+// Começa um treino da ficha A (em dia de descanso o CTA é "Escolher um treino")
+const comecar=async p=>{await p.click('[data-a=trocar]');await p.click('#modal.on [data-a=pick][data-p=A]');await p.click('[data-a=start]');await p.waitForSelector('#w-0-0')};
 const resposta=(p,sel)=>p.evaluate(sel=>new Promise(fim=>{
   const el=document.querySelector(sel);const o=new MutationObserver(()=>{o.disconnect();fim(performance.now()-t0)});
   o.observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});
@@ -24,7 +26,7 @@ async function pagina(b,srv,op){
   const srv=await servidor();const b=await chromium.launch();
   try{
     const {ctx,p}=await pagina(b,srv);
-    await p.goto(srv.url+'/index.html#hoje');await p.waitForSelector('[data-a=pick]');
+    await p.goto(srv.url+'/index.html#hoje');await p.waitForSelector('[data-a=start],[data-a=trocar]');
     const m=await p.evaluate(()=>import('./js/movimento.js').then(m=>Object.keys(m).sort().join()));
     ok(/odometro/.test(m)&&/sucesso/.test(m)&&/cascata/.test(m),'módulo carrega e exporta as funções ('+m+')');
     ok(p.erros.length===0,'sem erros ao carregar');
@@ -46,12 +48,11 @@ async function pagina(b,srv,op){
     ok(odo.desce===3,'odômetro rola para baixo quando o valor diminui');
 
     // Treino: ✓ da série ganha o sucesso, relógio rola só o dígito que muda
-    await p.click('[data-a=start]');await p.waitForSelector('#w-0-0');
+    await comecar(p);
     await p.fill('#w-0-0','60');await p.fill('#r-0-0','10');
     ok(await resposta(p,'.ex[data-ix="0"] .set[data-si="0"] [data-a=check]')<100,'marcar série: DOM muda em < 100ms');
-    await p.waitForFunction(()=>document.querySelector('.ex[data-ix="0"] .set[data-si="0"] .ck.mv-sucesso'));
-    ok(true,'✓ da série ganha a animação de sucesso');
-    ok(await p.evaluate(()=>document.querySelector('.ex[data-ix="0"] .set[data-si="0"] .ck').getAnimations({subtree:true}).length>0),'✓ da série esmaga/estica e faz a metamorfose');
+    await p.waitForTimeout(50);
+    ok(await p.evaluate(()=>document.querySelector('.ex[data-ix="0"] .set[data-si="0"]').getAnimations({subtree:true}).filter(a=>!(a instanceof CSSAnimation)).length===0),'marcar série não anima (frequência de uso: série é sempre "nenhum")');
     await p.waitForFunction(()=>document.querySelector('#clk .odo-d'),null,{timeout:3000});
     const clk=await p.evaluate(()=>({t:document.querySelector('#clk').textContent,n:document.querySelectorAll('#clk .odo-d').length,d:Math.max(...document.querySelector('#clk').getAnimations({subtree:true}).map(a=>a.effect.getTiming().duration),0)}));
     ok(/^\d+:\d\d$/.test(clk.t)&&clk.n>=1&&clk.d<=200,`relógio rola só o dígito que muda (${clk.t}, ${clk.n} dígito, ${clk.d}ms)`);
@@ -85,7 +86,8 @@ async function pagina(b,srv,op){
     await p.click('[data-a=new-ex]');await p.fill('#nn','Pulldown corda');await p.click('[data-a=save-ex]');
     ok(await p.waitForSelector('.mv-fantasma.mv-sucesso',{timeout:500}).then(()=>true,()=>false),'Criar exercício: botão vira ✓ com sucesso');
     await p.goto(srv.url+'/index.html#semana');await p.waitForSelector('[data-a=add-plan]');
-    await p.click('[data-a=add-it]');
+    await p.click('[data-p=A] summary');await p.waitForSelector('[data-p=A] [data-a=add-it]');
+    await p.click('[data-p=A] [data-a=add-it]');
     await p.waitForFunction(()=>document.querySelector('[data-a=add-it].mv-sucesso .mv-ok'));
     ok(true,'+ Exercício na ficha: o mesmo botão faz o ✓ no lugar');
     await p.click('[data-a=add-plan]');
@@ -99,10 +101,10 @@ async function pagina(b,srv,op){
     // Movimento reduzido: nenhuma animação passa de 150ms
     const r=await pagina(b,srv,{reducedMotion:'reduce'});const q=r.p;
     await r.ctx.addInitScript(()=>{window.__max={ms:0,o:''};const f=()=>{for(const a of document.getAnimations()){const t=a.effect&&a.effect.getComputedTiming();const e=t?t.endTime:0;if(e>__max.ms)__max={ms:e,o:(a.animationName||a.transitionProperty||'waapi')+' '+(a.effect.target&&(a.effect.target.className||a.effect.target.tagName))}}requestAnimationFrame(f)};requestAnimationFrame(f)});
-    await q.goto(srv.url+'/index.html#hoje');await q.waitForSelector('[data-a=pick]');
+    await q.goto(srv.url+'/index.html#hoje');await q.waitForSelector('[data-a=start],[data-a=trocar]');
     await q.click('nav a[data-v=progresso]');await q.click('nav a[data-v=exercicios]');await q.waitForSelector('.lib button');
     await q.click('.lib button[data-e=supino]');await q.waitForSelector('#modal.on');await q.click('#mbx [data-a=m-x]');
-    await q.click('nav a[data-v=hoje]');await q.click('[data-a=start]');await q.waitForSelector('#w-0-0');
+    await q.click('nav a[data-v=hoje]');await comecar(q);
     await q.fill('#w-0-0','60');await q.fill('#r-0-0','10');await q.click('.ex[data-ix="0"] .set[data-si="0"] [data-a=check]');
     await espera(1100);await q.click('[data-a=finish]');await espera(1400);await q.click('#mbx [data-a=m-x]');
     await q.click('nav a[data-v=exercicios]');await q.click('[data-a=new-ex]');await q.fill('#nn','X');await q.click('[data-a=save-ex]');await espera(300);
