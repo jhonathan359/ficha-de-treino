@@ -19,10 +19,10 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
     // Primeira visita: o SW instala com a página já aberta (módulos carregados antes dele).
     // Sem recarregar online, a próxima abertura offline tem que funcionar: todo módulo de js/ precisa estar no PRECACHE.
     {const c0=await b.newContext({viewport:{width:360,height:740},deviceScaleFactor:1});const p0=await c0.newPage();
-      await p0.goto(base+'#hoje');await p0.waitForSelector('[data-a=pick]');
+      await p0.goto(base+'#hoje');await p0.waitForSelector('[data-a=trocar]');
       await p0.evaluate(async()=>{const r=await navigator.serviceWorker.ready;if(r.active.state!=='activated')await new Promise(ok=>r.active.addEventListener('statechange',ok))});
       await c0.setOffline(true);await p0.reload();
-      ok(await p0.waitForSelector('[data-a=pick]',{timeout:5000}).then(()=>true,()=>false),'abre offline logo depois da primeira visita (sem recarregar online antes)');
+      ok(await p0.waitForSelector('[data-a=trocar]',{timeout:5000}).then(()=>true,()=>false),'abre offline logo depois da primeira visita (sem recarregar online antes)');
       await c0.close();}
     const swTxt=fs.readFileSync(__dirname+'/../sw.js','utf8');
     const modulos=fs.readdirSync(__dirname+'/../js').filter(f=>f.endsWith('.js'));
@@ -31,7 +31,7 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
     ok(pastas.every(id=>swTxt.includes("'"+id+"'")),'toda ilustração de assets/exercicios está na lista do SW');
 
     // Manifest
-    await p.goto(base+'#hoje');await p.waitForSelector('[data-a=pick]');
+    await p.goto(base+'#hoje');await p.waitForSelector('[data-a=trocar]');
     const href=await p.getAttribute('link[rel=manifest]','href');
     const r=await p.request.get(new URL(href,base).href);
     ok(r.ok(),'manifest acessível');
@@ -45,10 +45,10 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
     // Service worker
     const escopo=await p.evaluate(async()=>(await navigator.serviceWorker.ready).scope);
     ok(escopo===base,'service worker registrado no subcaminho ('+escopo+')');
-    await p.reload();await p.waitForSelector('[data-a=pick]');
+    await p.reload();await p.waitForSelector('[data-a=trocar]');
     ok(await p.evaluate(()=>!!navigator.serviceWorker.controller),'service worker controla a página após recarregar');
     await ctx.setOffline(true);
-    await p.reload();await p.waitForSelector('[data-a=pick]');
+    await p.reload();await p.waitForSelector('[data-a=trocar]');
     ok(true,'app abre sem internet');
     // modal de um exercício nunca aberto: a ilustração já veio na instalação
     await p.goto(base+'#exercicios');await p.waitForSelector('.lib button');
@@ -56,15 +56,15 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
     await p.waitForFunction(()=>{const i=document.querySelector('#modal .anim-g img.q1');return i&&i.complete});
     ok(await p.evaluate(()=>!document.querySelector('#modal .anim-g').classList.contains('falhou')&&[...document.querySelectorAll('#modal .anim-g img.q')].every(i=>i.naturalWidth>0)),'animação do exercício funciona offline');
     await p.keyboard.press('Escape');
-    await p.goto(base+'#hoje');await p.waitForSelector('[data-a=pick]');
-    await p.click('[data-a=pick][data-p=C]');await p.click('[data-a=start]');await p.waitForSelector('#w-0-0');
+    await p.goto(base+'#hoje');await p.waitForSelector('[data-a=trocar]');
+    await p.click('[data-a=trocar]');await p.click('[data-a=pick][data-p=C]');await p.click('[data-a=start]');await p.waitForSelector('#w-0-0');
     await p.waitForFunction(()=>{const i=document.querySelector('.ex[data-ix="0"] .ex-mini img.q0');return i&&i.complete});
     ok(await p.evaluate(()=>document.querySelector('.ex[data-ix="0"] .ex-mini img.q0').naturalWidth>0),'treino começa offline com a miniatura do exercício');
     await p.click('[data-a=cancel]');await p.click('[data-a=ask-ok]');
     await ctx.setOffline(false);await p.evaluate(()=>{__trava.pedidos=0;__trava.soltas=0});
 
     // Tela ligada durante o treino
-    await p.click('[data-a=pick][data-p=A]');await p.click('[data-a=start]');await p.waitForSelector('#w-0-0');
+    await p.click('[data-a=trocar]');await p.click('[data-a=pick][data-p=A]');await p.click('[data-a=start]');await p.waitForSelector('#w-0-0');
     await p.waitForFunction(()=>__trava.pedidos===1);
     ok(true,'pede tela ligada ao iniciar treino');
     await p.reload();await p.waitForSelector('#w-0-0');
@@ -124,8 +124,8 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
     await p.waitForSelector('#atualizar.on');
     ok(/Nova versão disponível/.test(await p.textContent('#atualizar')),'aviso de nova versão');
     // aviso durante o treino não cobre a barra com o relógio e o Finalizar
-    await p.goto(base+'#hoje');await p.waitForSelector('[data-a=pick]');
-    await p.click('[data-a=pick][data-p=X]');await p.click('[data-a=start]');await p.waitForSelector('.bar');
+    await p.goto(base+'#hoje');await p.waitForSelector('[data-a=trocar]');
+    await p.click('[data-a=trocar]');await p.click('[data-a=pick][data-p=X]');await p.click('[data-a=start]');await p.waitForSelector('.bar');
     await p.evaluate(()=>scrollTo(0,600));await p.waitForTimeout(100);
     const [ra,rb]=await p.evaluate(()=>['#atualizar','.bar'].map(s=>document.querySelector(s).getBoundingClientRect().toJSON()));
     ok(ra.bottom<=rb.top,'aviso de versão não cobre a barra do treino ('+Math.round(ra.bottom)+' ≤ '+Math.round(rb.top)+')');
