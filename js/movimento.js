@@ -57,8 +57,11 @@ export function odometro(el,novo,o={}){
   if(txt)frag.append(txt);
  }
  el.textContent='';el.append(frag);
- rolos.forEach(([n,q],i)=>anima(n,[{transform:`translateY(${(sobe?q:-q)*100}%)`},{transform:'none'}],
-  {duration:dur+(o.pico?(rolos.length-1-i)*60:0),delay:o.atraso||0,easing:ease,fill:'backwards'}));
+ const as=rolos.map(([n,q],i)=>anima(n,[{transform:`translateY(${(sobe?q:-q)*100}%)`},{transform:'none'}],
+  {duration:dur+(o.pico?(rolos.length-1-i)*60:0),delay:o.atraso||0,easing:ease,fill:'backwards'})).filter(Boolean);
+ // terminou: volta a ser texto puro (leitor de tela lê só o valor; nada de rolos sobrando no DOM)
+ const fr=[...el.querySelectorAll('.odo-d')];
+ Promise.all(as.map(a=>a.finished)).then(()=>{if(fr.every(f=>f.parentNode===el)&&el.textContent===novo)el.textContent=novo},()=>{});
  return true;
 }
 // dígitos por onde o rolo passa antes de chegar em c (o primeiro é o antigo)
@@ -180,7 +183,8 @@ document.addEventListener('click',ev=>{
  requestAnimationFrame(()=>{
   let n=null;try{n=b.isConnected?b:document.querySelector(k)}catch(e){}
   if(a==='check'){
-   if(!n||!escala('serie'))return;// marcar série nunca anima (frequência de uso); o código fica para quem mudar a regraconst row=n.closest('.set');
+   if(!n||!escala('serie'))return;// marcar série nunca anima (frequência de uso); o código fica para quem mudar a regra
+   const row=n.closest('.set');
    if(!feita&&row&&row.classList.contains('ok')){sucesso(n,{icone:true});autoPreenchido(row,antes)}
    else if(feita)morf(embrulha(n));
   }
@@ -205,12 +209,20 @@ document.addEventListener('change',ev=>{
 const APERTA='button:not(.sb),nav a,summary,.ex-mini';
 let apertado=null;
 const solta=()=>{if(apertado){apertado.classList.remove('mv-aperto');apertado=null}};
+// Toque cancelado (o navegador assumiu a rolagem, ou um gesto de arrasto começou): o botão volta ao
+// tamanho de onde está, sem a mola (a passada da mola pareceria um salto embaixo do dedo).
+export function cancelarAperto(){
+ const b=apertado;if(!b)return;apertado=null;
+ b.classList.add('mv-cancela');b.classList.remove('mv-aperto');
+ clearTimeout(b._mvC);b._mvC=setTimeout(()=>b.classList.remove('mv-cancela'),200);
+}
 document.addEventListener('pointerdown',ev=>{
  if(ev.button>0)return;solta();
  const b=ev.target.closest&&ev.target.closest(APERTA);if(!b||b.disabled)return;
  apertado=b;b.classList.add('mv-aperto');
 },{passive:true,capture:true});
-['pointerup','pointercancel','dragstart'].forEach(t=>addEventListener(t,solta,{passive:true,capture:true}));
+addEventListener('pointerup',solta,{passive:true,capture:true});
+['pointercancel','dragstart'].forEach(t=>addEventListener(t,cancelarAperto,{passive:true,capture:true}));
 addEventListener('blur',solta);
 
 /* ---------- 6. cortina nas imagens ---------- */

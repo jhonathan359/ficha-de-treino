@@ -39,13 +39,29 @@ async function pagina(b,srv,op){
       odometro(el,'1.234 kg');const r1=odometro(el,'1.287 kg',{de:'1.234 kg'});
       const meio={txt:el.textContent,rolos:el.querySelectorAll('.odo-d').length,anims:el.getAnimations({subtree:true}).length};
       await Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished));
-      const fim=el.textContent,pos=[...el.querySelectorAll('.odo-i')].every(i=>getComputedStyle(i).transform==='none');
+      await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+      const fim=el.textContent,pos=[...el.querySelectorAll('.odo-i')].every(i=>getComputedStyle(i).transform==='none'),limpo=!el.querySelector('span');
       odometro(el,'0:59',{de:'1:00'});const desce=el.querySelectorAll('.odo-i.desce').length;
-      el.remove();return{r1,meio,fim,pos,desce};
+      el.remove();return{r1,meio,fim,pos,desce,limpo};
     });
     ok(odo.r1&&odo.meio.txt==='1.287 kg'&&odo.meio.rolos===2&&odo.meio.anims===2,'odômetro: só os 2 dígitos que mudaram rolam e o texto já é o valor novo');
     ok(odo.fim==='1.287 kg'&&odo.pos,'odômetro termina no valor final certo (1.287 kg)');
     ok(odo.desce===3,'odômetro rola para baixo quando o valor diminui');
+    ok(odo.limpo,'odômetro volta a ser texto puro no fim (sem rolos sobrando no DOM)');
+    await p.evaluate(async()=>{const {odometro}=await import('./js/movimento.js');const el=document.createElement('b');el.id='odo-ax';document.body.append(el);
+      odometro(el,'10');odometro(el,'12',{de:'10',pico:true});return true});
+    const lido=(await p.locator('#odo-ax').ariaSnapshot()).replace(/^- text:\s*/,'').replace(/["\s]/g,'');
+    ok(lido==='12','no meio da rolagem, o leitor de tela lê só o valor novo ('+lido+'), sem os dígitos antigos');
+    await p.evaluate(()=>document.querySelector('#odo-ax').remove());
+
+    // Antecipação: encolhe rápido no toque (80ms) e, se o toque for cancelado, volta sem a mola
+    const ap=await p.evaluate(async()=>{const b=document.querySelector('[data-a=start],[data-a=trocar]'),r=b.getBoundingClientRect();
+      const ev=(t,o={})=>b.dispatchEvent(new PointerEvent(t,{bubbles:true,isPrimary:true,clientX:r.x+5,clientY:r.y+5,...o}));
+      ev('pointerdown');const cs=getComputedStyle(b),aperto={tr:cs.transitionDuration,on:b.classList.contains('mv-aperto')};
+      ev('pointercancel');const cancela={tr:getComputedStyle(b).transitionTimingFunction,on:b.classList.contains('mv-aperto')};
+      return{aperto,cancela}});
+    ok(ap.aperto.on&&/0\.08s/.test(ap.aperto.tr),'antecipação: encolhe em 80ms no toque ('+ap.aperto.tr+')');
+    ok(!ap.cancela.on&&!/1\.56/.test(ap.cancela.tr),'toque cancelado: volta sem a passada da mola ('+ap.cancela.tr+')');
 
     // Treino: ✓ da série ganha o sucesso, relógio rola só o dígito que muda
     await comecar(p);
@@ -53,8 +69,9 @@ async function pagina(b,srv,op){
     ok(await resposta(p,'.ex[data-ix="0"] .set[data-si="0"] [data-a=check]')<100,'marcar série: DOM muda em < 100ms');
     await p.waitForTimeout(50);
     ok(await p.evaluate(()=>document.querySelector('.ex[data-ix="0"] .set[data-si="0"]').getAnimations({subtree:true}).filter(a=>!(a instanceof CSSAnimation)).length===0),'marcar série não anima (frequência de uso: série é sempre "nenhum")');
-    await p.waitForFunction(()=>document.querySelector('#clk .odo-d'),null,{timeout:3000});
-    const clk=await p.evaluate(()=>({t:document.querySelector('#clk').textContent,n:document.querySelectorAll('#clk .odo-d').length,d:Math.max(...document.querySelector('#clk').getAnimations({subtree:true}).map(a=>a.effect.getTiming().duration),0)}));
+    // lê no mesmo quadro em que o rolo aparece (ao terminar, o odômetro volta a ser texto puro)
+    const clk=await (await p.waitForFunction(()=>{const c=document.querySelector('#clk');if(!c.querySelector('.odo-d'))return null;
+      return{t:c.textContent,n:c.querySelectorAll('.odo-d').length,d:Math.max(...c.getAnimations({subtree:true}).map(a=>a.effect.getTiming().duration),0)}},null,{timeout:3000,polling:'raf'})).jsonValue();
     ok(/^\d+:\d\d$/.test(clk.t)&&clk.n>=1&&clk.d<=200,`relógio rola só o dígito que muda (${clk.t}, ${clk.n} dígito, ${clk.d}ms)`);
     ok(/1\/\d+ séries/.test(await p.textContent('#bpg')),'contador de séries continua com o texto certo');
 

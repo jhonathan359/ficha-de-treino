@@ -15,13 +15,14 @@
 }
 @media(prefers-reduced-motion:reduce){:root{--d-toque:0ms;--d-solta:0ms;--d-fecha:120ms;--d-abre:120ms;--d-mola:120ms}}
 
-/* 1. odômetro: dígitos com largura fixa; o dígito antigo mora num ::before acima (ou abaixo) e desliza */
+/* 1. odômetro: dígitos com largura fixa; o dígito antigo mora num ::before acima (ou abaixo) e desliza.
+   O texto alternativo vazio (/ '') tira os dígitos antigos do nome acessível. */
 .odo,.st b,.clock,#rt,#bpg{font-variant-numeric:tabular-nums}
 .odo{white-space:nowrap}
 .odo span{font-size:inherit;color:inherit;font-weight:inherit}
 .odo-d{display:inline-block;clip-path:inset(0)}
 .odo-i{display:inline-block;position:relative}
-.odo-i::before{content:attr(data-de);position:absolute;left:0;right:0;bottom:100%;white-space:pre;text-align:center}
+.odo-i::before{content:attr(data-de);content:attr(data-de) / '';position:absolute;left:0;right:0;bottom:100%;white-space:pre;text-align:center}
 .odo-i.desce::before{bottom:auto;top:100%}
 
 /* 2. a cascata substitui o fade da tela inteira */
@@ -35,10 +36,12 @@
 .mv-fantasma{position:fixed;z-index:12;margin:0;border:0;pointer-events:none;overflow:hidden}
 .mv-salvo-tag{color:var(--ac2)}
 
-/* 4. antecipação: encolhe no toque e volta com mola (classe posta no pointerdown, sem esperar o clique) */
+/* 4. antecipação: encolhe no toque e volta com mola (classe posta no pointerdown, sem esperar o clique).
+   :is(...) nas classes de estado: precisam ganhar em especificidade da regra base (senão o aperto usaria os 320ms da mola). */
 html body :is(button,nav a,summary):not(.mv-z){transition:background-color .15s,transform var(--d-solta) var(--mola)}
-html body .mv-aperto{transform:scale(.96);transition:background-color .15s,transform var(--d-toque) var(--saida)}
-html body .lib .mv-aperto,html body summary.mv-aperto{transform:scale(.98)}
+html body :is(button,nav a,summary,.ex-mini).mv-aperto{transform:scale(.96);transition:background-color .15s,transform var(--d-toque) var(--saida)}
+html body :is(.lib .mv-aperto,summary.mv-aperto){transform:scale(.98)}
+html body :is(button,nav a,summary,.ex-mini).mv-cancela{transition:background-color .15s,transform 120ms var(--saida)}
 
 /* 5. ícones pequenos que fazem metamorfose */
 .ck,.anim-pp svg,nav a svg{will-change:auto}
