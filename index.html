@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/movimento.css">
 <link rel="stylesheet" href="css/gestos.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111214">
@@ -22,7 +23,7 @@
 <body>
 <div class="wrap">
   <div class="top"><h1 id="ttl">Ficha de treino</h1><span class="sync" id="sync">Salvando neste aparelho</span></div>
-  <main id="app"><p class="mu">Carregando sua ficha…</p></main>
+  <main id="app" aria-busy="true"><div class="sk-tela" aria-hidden="true"><div class="sk sk-sem"></div><div class="sk sk-hero"></div><div class="sk-lin"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="sk sk-card"></div></div><p class="sr">Carregando sua ficha…</p></main>
 </div>
 <div id="rest" role="timer" aria-label="Descanso"><span class="rl">Descanso</span><b id="rt">0:00</b><span class="sp"></span><button class="sm" data-a="rest-15" aria-label="Menos 15 segundos">−15s</button><button class="sm" data-a="rest+15" aria-label="Mais 15 segundos">+15s</button><button class="sm" data-a="rest-x">Pular</button><i class="pg" id="rpg"></i></div>
 <div id="sr" class="sr" role="status" aria-live="polite"></div>
