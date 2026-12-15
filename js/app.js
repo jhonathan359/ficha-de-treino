@@ -1,6 +1,7 @@
 import {MUS,DIAS,LIB,it,DEF} from './dados.js';
 import {midiaModal,miniatura,blocoVideo,ligarMidia,salvarVideo} from './midia.js';
 import {telaLigada,backupCard,ligarPwa} from './pwa.js';
+import './movimento.js';
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -241,9 +242,9 @@ function finish(){
  const prs=items.map(i=>{const b=bestFor(i.ex);const m=Math.max(...i.sets.map(t=>e1(t.w,t.r)));return b>0&&m>b?{ex:i.ex,m}:null}).filter(Boolean);
  S.unshift(s);put(s.id,s);active=null;saveA();stopRest();if(toast.u){toast.u=null;$('#toast').classList.remove('on')}render();
  const sets=items.reduce((a,i)=>a+i.sets.length,0);
- modal(`<h2>Treino concluído</h2><div class="stats"><div class="st"><b>${dur(s.end-s.start)}</b><span>duração</span></div><div class="st"><b>${sets}</b><span>séries</span></div><div class="st"><b>${kg(vol(s))}</b><span>kg de volume</span></div></div>
+ modal(`<div class="resumo"><h2>Treino concluído</h2><div class="stats"><div class="st"><b>${dur(s.end-s.start)}</b><span>duração</span></div><div class="st"><b>${sets}</b><span>séries</span></div><div class="st"><b>${kg(vol(s))}</b><span>kg de volume</span></div></div>
  ${prs.length?`<h3 style="margin-top:16px">Recordes pessoais</h3><ul>${prs.map(p=>`<li class="pr">${esc(exById(p.ex).n)}: 1RM est. ${kg(p.m)} kg</li>`).join('')}</ul>`:'<p class="mu">Sem recorde hoje. Consistência é o que bate recorde semana que vem.</p>'}
- <button class="pri" data-a="m-x" style="margin-top:8px;width:100%">Fechar</button>`);
+ <button class="pri" data-a="m-x" style="margin-top:8px;width:100%">Fechar</button></div>`);
 }
 let actx=null;
 function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,0.25].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.15)})}catch(e){}}
