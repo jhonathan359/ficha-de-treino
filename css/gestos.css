@@ -1,0 +1,87 @@
+/* ===== Gestos e transições (js/gestos.js) ===== */
+
+/* 1–2. Elemento compartilhado e metamorfose (View Transitions). Só valem nas transições do gestos.js. */
+html.g-vt-abrir::view-transition-group(*){animation-duration:.32s;animation-timing-function:var(--g-mola,cubic-bezier(.2,.9,.3,1))}
+html.g-vt-fechar::view-transition-group(*){animation-duration:.22s;animation-timing-function:cubic-bezier(.3,0,.2,1)}
+html.g-vt-abrir::view-transition-old(root),html.g-vt-abrir::view-transition-new(root){animation-duration:.2s}
+html.g-vt-fechar::view-transition-old(root),html.g-vt-fechar::view-transition-new(root){animation-duration:.18s}
+html.g-vt-abrir::view-transition-old(g-card){animation-duration:.14s}
+html.g-vt-abrir::view-transition-new(g-card){animation-duration:.26s}
+html.g-vt-fechar::view-transition-old(g-card){animation-duration:.18s}
+html.g-vt-fechar::view-transition-new(g-card){animation-duration:.12s}
+/* uso frequente (js/uso.js → 'curto'): ~1/3 do tempo */
+html.g-vt-curto::view-transition-group(*),html.g-vt-curto::view-transition-old(*),html.g-vt-curto::view-transition-new(*){animation-duration:.1s!important}
+::view-transition-group(g-card){border-radius:16px;overflow:clip}
+::view-transition-group(g-mid){border-radius:14px;overflow:clip}
+::view-transition-old(g-mid),::view-transition-new(g-mid),::view-transition-old(g-card),::view-transition-new(g-card){height:100%;object-fit:cover;object-position:top}
+
+/* Convivência com css/movimento.css (o fundo desfocado do modal é o #modal::before de lá):
+   - g-arr: o fundo segue o dedo no arrasto do sheet e o FLIP (mesmo desfoque, opacidade daqui);
+   - g-dono: o gestos.js está animando o sheet (card que cresce, FLIP, arrasto, arremesso) — a mola de
+     translateY e o fade da janela do movimento.css ficam desligados, senão rodariam por cima (transição CSS
+     ganha da Web Animation na cascata). Fechando com g-dono, a janela some na hora e só o fundo esmaece:
+     quem mostra o encolhimento é a View Transition / o FLIP. */
+#modal.g-arr::before{opacity:var(--g-fundo,1);transition:opacity var(--g-fundo-t,0ms) linear}
+#modal.g-dono .bx{transition:none!important;transform:none;opacity:1}
+#modal.g-dono:not(.on) .bx{opacity:0}
+/* modal fechado (visibility:hidden ainda é desenhado) nunca entra numa View Transition com nome */
+#modal:not(.on) [style*="view-transition-name"]{view-transition-name:none!important}
+#modal .bx{position:relative;z-index:1;overscroll-behavior:contain}
+
+/* 3a. alça do sheet: 44px de alvo, presa no topo enquanto o conteúdo rola */
+.g-alca{position:sticky;top:0;z-index:2;height:44px;margin:-20px -20px 0;display:grid;place-items:center;touch-action:none;cursor:grab;background:linear-gradient(var(--pn) 55%,transparent);-webkit-user-select:none;user-select:none}
+.g-alca i{display:block;width:44px;height:5px;border-radius:3px;background:var(--ln2)}
+.g-alca:active{cursor:grabbing}.g-alca:active i{background:var(--mu)}
+
+/* 3b. linha de série: rola na vertical, arrasta na horizontal */
+.ex .sets{position:relative}
+.ex .set[data-si]{touch-action:pan-y pinch-zoom}
+.set.g-arrasta{position:relative;z-index:1;background:var(--pn);-webkit-user-select:none;user-select:none}
+.set.g-arrasta.ok{background:var(--acbg)}
+.g-acao{position:absolute;left:0;right:0;z-index:0;border-radius:12px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;background:var(--pn2)}
+.g-acao .g-conc{padding:0 16px;font-weight:700;color:var(--ac2);opacity:0}
+.g-acao .g-apagar{margin-left:auto;align-self:stretch;min-height:44px;width:96px;border-radius:0 12px 12px 0;background:var(--dgbg);color:var(--dg);opacity:0}
+.g-acao.g-dir .g-conc,.g-acao.g-esq .g-apagar{opacity:1}
+.g-acao.g-dir{background:var(--acbg)}.g-acao.g-esq{background:var(--dgbg)}
+.g-acao.g-dir.g-pronto{background:var(--ac)}.g-acao.g-dir.g-pronto .g-conc{color:#1a0a03}
+.g-acao.g-esq.g-pronto .g-apagar{background:var(--dg);color:#1a0a03}
+
+/* 4. elástico: o conteúdo estica além da borda e volta com mola */
+.chips,.week{overscroll-behavior-x:contain}
+.g-rb>*:not(.g-alca){transform:translateX(var(--g-rb))}
+#mbx.g-rb>*:not(.g-alca){transform:translateY(var(--g-rb))}
+
+/* 5. carrosséis com encaixe */
+.g-car{position:relative;--g-car-bg:var(--bg)}
+.card .g-car{--g-car-bg:var(--pn)}
+.week.g-sc{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:44px;scrollbar-width:none;padding-block:2px}
+.week.g-sc::-webkit-scrollbar,.chips.g-sc::-webkit-scrollbar{display:none}
+.week.g-sc .dy{flex:1 0 max(46px,calc((100% - 36px)/7));scroll-snap-align:start}
+.week.g-sc .dy.td{outline-offset:-2px}
+.chips.g-sc{scroll-snap-type:x proximity;scroll-padding-inline:44px;scrollbar-width:none}
+.chips.g-sc>button{scroll-snap-align:start}
+.g-sc:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:12px}
+.g-seta{position:absolute;top:0;bottom:9px;width:44px;min-height:44px;padding:0;border-radius:0;display:grid;place-items:center;color:var(--ink);opacity:0;pointer-events:none;z-index:1}
+.g-seta svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.g-seta.g-esq{left:0;background:linear-gradient(90deg,var(--g-car-bg) 45%,transparent)}
+.g-seta.g-dir{right:0;background:linear-gradient(270deg,var(--g-car-bg) 45%,transparent)}
+.g-seta:not([hidden]){opacity:1;pointer-events:auto}.g-seta[hidden]{display:none}
+.g-trilho{height:3px;margin-top:6px;border-radius:2px;background:var(--ln);overflow:hidden;opacity:0}
+.g-car.g-rola .g-trilho{opacity:1}
+.g-trilho i{display:block;width:100%;height:100%;background:var(--ac);border-radius:2px;transform-origin:0 0}
+.g-pex{margin-top:6px}
+
+/* rolagem da tela de treino encaixa suave em cada card de exercício (proximity: não briga com a leitura).
+   Só vale durante a rolagem com o dedo (html.g-snap): foco por teclado e rolagens do app não são puxados para trás da barra fixa. */
+html.g-snap:has(#app .bar){scroll-snap-type:y proximity}
+html:has(#app .bar){scroll-padding-top:76px;scroll-padding-bottom:calc(var(--nav-h,64px) + 96px)}
+#app .card.ex{scroll-snap-align:start}
+#app>.card:last-of-type{scroll-snap-align:end}/* o fim da tela também é ponto de encaixe */
+
+@media(prefers-reduced-motion:no-preference){
+ .g-seta,.g-trilho{transition:opacity .15s}
+ .g-acao .g-conc,.g-acao .g-apagar{transition:opacity .1s}
+}
+/* o realce azul do toque entraria na foto da transição (ex.: "Fechar" boiando enquanto o detalhe encolhe):
+   quem cresce, arrasta ou dispara uma transição não usa — a antecipação do movimento.css já dá o retorno do toque */
+.lib button,.ex-mini,.ex h3 button,.ex .set,.g-alca,.g-seta,#mbx button,.cta-fixa button{-webkit-tap-highlight-color:transparent}

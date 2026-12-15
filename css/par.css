@@ -1,0 +1,86 @@
+/* Casal: login, editor pros dois, Juntos, cardio, coach e o boneco animado (js/par.js, js/login.js, js/coach.js, js/anim.js) */
+
+/* login */
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto}
+#login[hidden]{display:none}
+body.logando{overflow:hidden}
+.lg-bx{width:100%;max-width:380px;text-align:center}
+.lg-bx h1{font:700 clamp(32px,9vw,44px)/1.05 'Barlow Condensed',system-ui,sans-serif;margin:8px 0 6px}
+.lg-perfis{display:grid;gap:12px;margin-top:22px}
+.lg-perfis button{min-height:84px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:22px;border:1px solid var(--ln2)}
+.lg-perfis small{font-size:14px;font-weight:500;color:var(--mu)}
+.lg-volta{min-height:44px;margin-bottom:4px}
+.lg-pts{display:flex;justify-content:center;gap:14px;margin:18px 0 22px}
+.lg-pts i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ln2)}
+.lg-pts i.f{background:var(--ac);border-color:var(--ac)}
+.lg-pts.erro{animation:lg-erro .35s}
+@keyframes lg-erro{25%{transform:translateX(-10px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
+.lg-tec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lg-tec button{min-height:64px;font-size:26px;border-radius:16px}
+.lg-form{display:grid;gap:6px;text-align:left;margin-top:16px}
+.lg-form .lab{margin-top:8px}
+.lg-form .cta{margin-top:16px;min-height:56px;box-shadow:none}
+
+/* editor: de quem é a ficha */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--pn);border-radius:14px;padding:4px;margin-top:14px}
+.seg button{background:none;color:var(--mu);border-radius:10px}
+.seg button[aria-pressed=true]{background:var(--pn2);color:var(--ink)}
+.chk{display:flex;gap:12px;align-items:center;min-height:52px;margin-top:10px;cursor:pointer}
+.chk input{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--ac)}
+.chk span{display:flex;flex-direction:column;line-height:1.25}
+.chk small{color:var(--mu);font-size:14px}
+.it2{grid-column:1/-1;display:flex;gap:6px}
+.it2 label{flex:1;display:flex;flex-direction:column;gap:2px}
+.it2 small{font-size:12px;color:var(--mu)}
+.it .ac{align-items:center;flex-wrap:wrap}
+.it .ac .tag{margin-right:auto}
+.tag.tg-j{background:var(--acbg);color:var(--ac2)}
+.bt-lib{min-height:52px;margin-top:14px}
+
+/* treino: progressão e a dupla */
+.sug-t{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:0 8px;background:var(--pn2);color:var(--ink)}
+.sug.up .sug-t{background:var(--ac);color:#1a0a03}
+.sug.dn .sug-t{background:var(--dgbg);color:var(--dg)}
+.duo{font-size:14px;color:var(--mu);margin-top:4px}
+.duo b{color:var(--ink)}
+
+/* cardio de quem termina antes */
+.hero.cardio .cbig{font-size:clamp(54px,16vw,80px);font-variant-numeric:tabular-nums;margin:4px 0}
+.hero select{background:#1a0a0314;border-color:#1a0a0340;color:#1a0a03;margin-top:4px}
+.hero .lab{color:#4a1d08}
+
+/* vídeo enviado */
+.vp{width:100%;border-radius:12px;background:#000;margin-top:6px;display:block}
+.upv{min-height:48px;margin-top:14px;cursor:pointer}
+
+/* coach */
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-bottom:84px}
+.msg{max-width:88%;border-radius:16px;padding:10px 14px;line-height:1.45}
+.msg p{margin:0 0 6px}.msg p:last-child{margin:0}.msg ul{margin:4px 0;padding-left:20px}
+.msg.u{align-self:flex-end;background:var(--ac);color:#1a0a03;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--pn);border-bottom-left-radius:4px}
+.msg.e{background:var(--dgbg);color:var(--dg)}
+.co-sug{display:flex;flex-direction:column;gap:8px}
+.co-sug button{text-align:left;min-height:48px;padding:8px 14px;font-weight:500}
+.co-form{align-items:flex-end}
+.co-form textarea{min-height:52px;max-height:140px;resize:none;flex:1;border-radius:14px}
+.co-form button{min-height:52px;flex:none;border-radius:14px;padding:0 18px}
+.digitando{display:inline-flex;gap:4px}
+.digitando i{width:7px;height:7px;border-radius:50%;background:var(--mu);animation:co-dig 1s infinite}
+.digitando i:nth-child(2){animation-delay:.15s}.digitando i:nth-child(3){animation-delay:.3s}
+@keyframes co-dig{50%{opacity:.25;transform:translateY(-3px)}}
+
+/* boneco animado (desenho próprio) */
+.anim.f-anim{background:#f7f3ec}
+.anim.f-anim .anim-q{display:flex;align-items:center;justify-content:center}
+.boneco{width:100%;height:100%;display:block}
+.boneco .fg{fill:none;stroke:#1a1b1e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.boneco .gh{fill:none;stroke:#5b616b;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.22}
+.boneco .ghc{fill:#5b616b;opacity:.22}
+.boneco .hd{fill:#1a1b1e}
+.boneco .eq{fill:#5b616b;opacity:.55}
+.boneco .eqs{stroke:#5b616b;stroke-width:4;stroke-linecap:round;opacity:.55;fill:none}
+.boneco .ld{fill:var(--ac)}
+.boneco .cb{stroke:#5b616b;stroke-width:2;opacity:.8}
+
+@media (prefers-reduced-motion:reduce){.lg-pts.erro,.digitando i{animation:none}}
