@@ -15,20 +15,23 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     if(/free-exercise-db/.test(r.request().url())&&p.semFotos)return r.abort();
     return r.fulfill(t==='image'?{status:200,contentType:'image/png',body:PNG}:t==='document'?{status:200,contentType:'text/html',body:'<!doctype html><title>yt</title>'}:{status:200,body:''})});
   try{
-    const ativo=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('ficha.ativo')));
+    // a gravação do treino é agrupada e feita logo depois do quadro pintado: espera um quadro antes de ler
+    const lerAtivo=pg=>pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(()=>r(JSON.parse(localStorage.getItem('ficha.ativo'))),0))));
+    const ativo=()=>lerAtivo(p);
     const serie=(ix,si)=>`.ex[data-ix="${ix}"] .set[data-si="${si}"]`;
     // abrir/fechar detalhe e começar treino passam por View Transition: o DOM muda um quadro depois do toque
     const ate=fn=>p.waitForFunction(fn,null,{timeout:3000}).then(()=>true,()=>false);
     await p.goto(srv.url+'/index.html#hoje');
-    await p.waitForSelector('[data-a=pick]');
+    await p.waitForSelector('[data-a=trocar]');
     ok(await p.locator('.week .dy').count()===7,'faixa da semana com 7 dias');
 
     // descanso 0 s no crucifixo (bi-set): configurado na Semana
     await p.goto(srv.url+'/index.html#semana');await p.waitForSelector('#wd1');
+    await p.click('[data-p=A] > summary');
     await p.fill('[data-p=A] .it[data-ix="2"] [data-f=irest]','0');await espera(700);
 
-    await p.goto(srv.url+'/index.html#hoje');await p.waitForSelector('[data-a=pick]');
-    await p.click('[data-a=pick][data-p=A]');await p.click('[data-a=start]');await p.waitForSelector('.ex[data-ix="0"] .ex-mini');
+    await p.goto(srv.url+'/index.html#hoje');await p.waitForSelector('[data-a=trocar]');
+    await p.click('[data-a=trocar]');await p.click('[data-a=pick][data-p=A]');await p.click('[data-a=start]');await p.waitForSelector('.ex[data-ix="0"] .ex-mini');
     ok(await p.locator('.ex[data-ix="0"] .ex-mini .anim-p img.q').count()===2,'miniatura animada no card do exercício');
     await p.click('.ex[data-ix="0"] .ex-mini');ok(await ate(()=>document.querySelector('#modal.on .anim-g')),'tocar na miniatura abre o modal');
     await p.click('#mbx [data-a=m-x]');await ate(()=>!document.querySelector('#modal.on'));
@@ -92,17 +95,19 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
 
     // apagar série concluída tem desfazer
     await p.click(serie(2,0)+' [data-a=check]');await p.click(serie(2,0)+' [data-a=check]');
+    await p.click('.ex[data-ix="2"] [data-a=menu]');
     for(let k=0;k<2;k++)await p.click('.ex[data-ix="2"] [data-a=rm-set]');
     ok(await p.locator('.ex[data-ix="2"] .set[data-si]').count()===1,'− Série remove a série');
-    await p.click('.ex[data-ix="2"] [data-a=rm-set]');
+    ok(await p.locator('.ex[data-ix="2"] [data-a=rm-set]').isDisabled(),'mínimo de 1 série (− Série desativado)');
     ok(await p.locator('.ex[data-ix="2"] .set[data-si]').count()===1,'mínimo de 1 série');
+    await p.click('.ex[data-ix="0"] [data-a=menu]');
     await p.click('.ex[data-ix="0"] [data-a=rm-set]');await p.click('.ex[data-ix="0"] [data-a=rm-set]');await p.click('.ex[data-ix="0"] [data-a=rm-set]');
     ok(await p.locator('.ex[data-ix="0"] .set[data-si]').count()===1,'séries concluídas também podem ser removidas');
     ok((await p.textContent('#toast')).includes('estava feita'),'aviso diz que a série estava feita');
     await p.click('#toast [data-a=undo]');
     a=await ativo();
     ok(a.items[0].sets.length===2&&a.items[0].sets[1].done&&a.items[0].sets[1].w==='60','Desfazer devolve a série concluída');
-    await p.click('.ex[data-ix="5"] [data-a=rm-ex]');
+    await p.click('.ex[data-ix="5"] [data-a=menu]');await p.click('.ex[data-ix="5"] [data-a=rm-ex]');
     ok(await p.locator('.ex[data-ix]').count()===5,'tirar exercício sem modal');
     await p.click('#toast [data-a=undo]');
     ok(await p.locator('.ex[data-ix]').count()===6,'Desfazer devolve o exercício');
@@ -118,7 +123,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     await p.evaluate(()=>dispatchEvent(new HashChangeEvent('hashchange')));// a tela redesenha com o modal aberto
     await p.keyboard.press('Escape');
     ok(await ate(()=>document.activeElement.dataset.a==='info'&&document.activeElement.closest('[data-ix]').dataset.ix==='1'),'foco volta mesmo se a tela foi redesenhada com o modal aberto');
-    await p.focus('.ex[data-ix="1"] [data-a=add-set]');await p.keyboard.press('Enter');
+    await p.click('.ex[data-ix="1"] [data-a=menu]');await p.focus('.ex[data-ix="1"] [data-a=add-set]');await p.keyboard.press('Enter');
     ok(await p.evaluate(()=>document.activeElement.dataset.a==='add-set'&&document.activeElement.closest('[data-ix]').dataset.ix==='1'),'foco preservado depois de redesenhar');
 
     await p.click('[data-a=finish]');
@@ -129,7 +134,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     ok(await p.locator('details.hs').count()===1,'treino aparece no histórico');
     await p.goto(srv.url+'/index.html#semana');await p.waitForSelector('#wd1');
     await p.goto(srv.url+'/index.html#exercicios');await p.waitForSelector('.lib button');
-    ok(await p.locator('.lib button').count()>=30,'biblioteca carregada');
+    ok(await p.locator('.lib button:not([hidden])').count()>=30,'biblioteca carregada');
     ok(await p.locator('.lib button .anim').count()>=30,'miniaturas na biblioteca');
     // Mídia de execução: animação com 2 quadros e crédito
     await p.click('.lib button[data-e=supino]');await p.waitForSelector('#modal.on .anim-g');
@@ -181,7 +186,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     await p.reload();await p.waitForSelector('.lib button');
     await p.click('.lib button[data-e=crucifixo]');await p.waitForSelector('#modal.on .vid');
     ok(await p.locator('#modal a[href^="javascript"]').count()===0,'link salvo sem https não vira link clicável');
-    await p.click('#mbx [data-a=m-x]');
+    await p.click('#mbx [data-a=m-x]');await ate(()=>!document.querySelector('#modal.on'));
     // salvar vídeo redesenha a tela com o modal aberto: ao fechar, o foco volta para o exercício certo
     await p.focus('.lib button[data-e=rosca-direta]');await p.keyboard.press('Enter');await p.waitForSelector('#modal.on #vurl');
     await p.fill('#vurl','https://youtu.be/dQw4w9WgXcQ');await p.press('#vurl','Enter');await p.waitForSelector('#modal .yt-capa');
@@ -191,11 +196,11 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     ok(largura<=390,'sem rolagem horizontal em 390px');
 
     await p.fill('#libq','triceps');
-    ok(await p.locator('.lib button').count()>=2,'busca "triceps" sem acento encontra');
+    ok(await p.locator('.lib button:not([hidden])').count()>=2,'busca "triceps" sem acento encontra');
     await p.fill('#libq','peito');
-    ok(await p.locator('.lib button').count()>=4,'busca por músculo ("peito")');
+    ok(await p.locator('.lib button:not([hidden])').count()>=4,'busca por músculo ("peito")');
     await p.fill('#libq','elevacao');
-    ok(await p.locator('.lib button').count()>=1,'busca "elevacao" encontra Elevação lateral');
+    ok(await p.locator('.lib button:not([hidden])').count()>=1,'busca "elevacao" encontra Elevação lateral');
 
     // dados antigos (com 0 kg do bug B1) + recorde na hora, a 360px e com movimento reduzido
     const ctx=await b.newContext({viewport:{width:360,height:740},reducedMotion:'reduce'});
@@ -208,7 +213,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     await q.reload();await q.waitForSelector('#w-0-0');
     ok(true,'treino salvo no formato antigo carrega');
     await q.click('.ex[data-ix="0"] .set[data-si="0"] [data-a=check]');
-    let a2=await q.evaluate(()=>JSON.parse(localStorage.getItem('ficha.ativo')));
+    let a2=await lerAtivo(q);
     ok(a2.items[0].sets[0].w==='80'&&a2.items[0].sets[0].r==='8','sem valor hoje, usa a mesma série da última sessão');
     await q.fill('#w-0-1','85');await q.click('.ex[data-ix="0"] .set[data-si="1"] [data-a=check]');
     ok(await q.locator('.ex[data-ix="0"] .selo').count()===1,'selo "Recorde!" aparece na hora da série');

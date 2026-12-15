@@ -4,8 +4,11 @@
 // 2. Metamorfose: o card laranja do treino do dia vira a barra do treino em andamento (e volta ao descartar).
 // 3. Arremesso: o sheet sai pela alça com a velocidade do dedo; linha de série → direita conclui, esquerda apaga.
 // 4. Elástico no fim dos scrollers internos (fora do iOS, que já faz isso sozinho).
-// 5. Carrosséis com encaixe: setas, teclado e indicador de posição.
+// 5. Carrosséis com encaixe onde ainda há faixa rolável (semana, chips): setas, teclado e indicador de posição.
 // app.js só chama G.abrir / G.fechar / G.metamorfose e ligarGestos({fechar}).
+// Quanto anima segue o uso (js/uso.js): 'cheio' anima inteiro, 'curto' ~1/3 do tempo, 'nenhum' troca na hora.
+// Gestos sempre funcionam; só o que acontece depois de soltar o dedo respeita o nível.
+import {nivelMovimento} from './uso.js';
 
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -15,6 +18,9 @@ const temVT=()=>typeof document.startViewTransition==='function';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const T_ABRIR=320,T_FECHAR=220,FADE=120;
+const nivel=a=>{try{return nivelMovimento(a)}catch(e){return RM()?'nenhum':'cheio'}};
+const fator=nv=>nv==='curto'?.35:1;
+const classeVT=(nv,base)=>[base].concat(nv==='curto'?['g-vt-curto']:[]);
 const elast=(d,teto)=>teto*(1-1/(d*.35/teto+1));// resistência: ~d*0.35 no começo, nunca passa do teto
 
 /* ---------- molas ---------- */
@@ -30,8 +36,8 @@ function molaPx(x0,v0,k=380,c=30){
  for(let i=0;i<150;i++){for(let j=0;j<4;j++){v+=(-k*x-c*v)*dt;x+=v*dt}out.push(x);if(Math.abs(x)<.4&&Math.abs(v)<8)break}
  out[out.length-1]=0;return out;
 }
-function voltarMola(el,x0,v0,fmt){
- if(RM()||!x0){el.style.transform='';return null}
+function voltarMola(el,x0,v0,fmt,sem){
+ if(sem||RM()||!x0){el.style.transform='';return null}
  const a=molaPx(x0,v0);el.style.transform='';
  return el.animate(a.map(x=>({transform:fmt(x)})),{duration:(a.length-1)*1000/60,easing:'linear'});
 }
@@ -82,27 +88,27 @@ function abrir(b,fn){
  if(st.anim){limparBx();st.anim=null}
  st.origem=b;st.sel=seletorOrigem(b);st.direto=false;
  try{b.focus({preventScroll:true})}catch(e){}// no iPhone o toque não foca: o modal precisa saber para onde devolver o foco
- const o=partesOrigem(b);
- if(RM()||!visivel(o.card)){fn();st.fase='aberto';if(RM()){const bx=$('#mbx');bx&&bx.animate([{opacity:0},{opacity:1}],{duration:FADE,easing:'ease-out'})}return}
+ const o=partesOrigem(b),nv=nivel('modal');
+ if(RM()||nv==='nenhum'||!visivel(o.card)){fn();st.fase='aberto';if(RM()){const bx=$('#mbx');bx&&bx.animate([{opacity:0},{opacity:1}],{duration:FADE,easing:'ease-out'})}return}
  if(temVT()){
-  const html=document.documentElement;st.fase='abrindo';
-  nomear(o,true);html.classList.add('g-vt-abrir');
+  const html=document.documentElement,cl=classeVT(nv,'g-vt-abrir');st.fase='abrindo';
+  nomear(o,true);html.classList.add(...cl);
   let vt;
-  try{vt=document.startViewTransition(()=>{nomear(o,false);fn();nomear(partesDestino(),true)})}catch(e){nomear(o,false);html.classList.remove('g-vt-abrir');fn();st.fase='aberto';return}
+  try{vt=document.startViewTransition(()=>{nomear(o,false);fn();nomear(partesDestino(),true)})}catch(e){nomear(o,false);html.classList.remove(...cl);fn();st.fase='aberto';return}
   st.vt=vt;vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});
-  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove('g-vt-abrir');nomear(o,false);if(st.vt===vt){st.vt=null;if($('#modal.on'))nomear(partesDestino(),false);if(st.fase==='abrindo')st.fase='aberto'}});
+  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove(...cl);nomear(o,false);if(st.vt===vt){st.vt=null;if($('#modal.on'))nomear(partesDestino(),false);if(st.fase==='abrindo')st.fase='aberto'}});
   return;
  }
- const r0=o.card.getBoundingClientRect();fn();flipAbrir(r0);
+ const r0=o.card.getBoundingClientRect();fn();flipAbrir(r0,T_ABRIR*fator(nv));
 }
-function flipAbrir(r0){
+function flipAbrir(r0,T=T_ABRIR){
  const bx=$('#mbx'),r1=bx.getBoundingClientRect();if(!r1.width||!r1.height){st.fase='aberto';return}
  const sx=r0.width/r1.width,sy=r0.height/r1.height,dx=r0.left-r1.left,dy=r0.top-r1.top;
  bx.style.transformOrigin='0 0';
  st.fase='abrindo';
- st.anim=bx.animate(MOLA_CSS.map(p=>({transform:`translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${sx+(1-sx)*p},${sy+(1-sy)*p})`})),{duration:T_ABRIR,easing:'linear'});
- st.filhos=[...bx.children].map(f=>f.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:T_ABRIR,easing:'ease-out'}));
- fundoInicio(0);requestAnimationFrame(()=>fundo(1,T_ABRIR));
+ st.anim=bx.animate(MOLA_CSS.map(p=>({transform:`translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${sx+(1-sx)*p},${sy+(1-sy)*p})`})),{duration:T,easing:'linear'});
+ st.filhos=[...bx.children].map(f=>f.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:T,easing:'ease-out'}));
+ fundoInicio(0);requestAnimationFrame(()=>fundo(1,T));
  const a=st.anim;a.onfinish=()=>{if(st.anim!==a)return;st.anim=null;st.filhos=[];bx.style.transformOrigin='';fundoFim();if(st.fase==='abrindo')st.fase='aberto'};
 }
 
@@ -129,51 +135,54 @@ function fechar(fn){
   return;
  }
  if(st.vt){try{st.vt.skipTransition()}catch(e){}}
- const alvo=acharOrigem(),o=alvo&&partesOrigem(alvo);
- if(RM()||!o||!visivel(o.card)){limparBx();fn();fim();return}
+ const alvo=acharOrigem(),o=alvo&&partesOrigem(alvo),nv=nivel('modal');
+ if(RM()||nv==='nenhum'||!o||!visivel(o.card)){limparBx();fn();fim();return}
  if(temVT()){
-  const html=document.documentElement;st.fase='fechando';
-  html.classList.add('g-vt-fechar');const d=partesDestino();nomear(d,true);
+  const html=document.documentElement,cl=classeVT(nv,'g-vt-fechar');st.fase='fechando';
+  html.classList.add(...cl);const d=partesDestino();nomear(d,true);
   let vt;
-  try{vt=document.startViewTransition(()=>{nomear(d,false);fn();nomear(o,true)})}catch(e){nomear(d,false);html.classList.remove('g-vt-fechar');fn();fim();return}
+  try{vt=document.startViewTransition(()=>{nomear(d,false);fn();nomear(o,true)})}catch(e){nomear(d,false);html.classList.remove(...cl);fn();fim();return}
   st.vt=vt;vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});
-  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove('g-vt-fechar');nomear(o,false);nomear(d,false);if(st.vt===vt)st.vt=null;if(st.fase==='fechando')fim()});
+  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove(...cl);nomear(o,false);nomear(d,false);if(st.vt===vt)st.vt=null;if(st.fase==='fechando')fim()});
   return;
  }
  // FLIP: o sheet encolhe até o card de origem e só então o modal fecha
  const r1=bx.getBoundingClientRect(),r0=o.card.getBoundingClientRect();
  const t=`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(${r0.width/r1.width},${r0.height/r1.height})`;
+ const T=T_FECHAR*fator(nv);
  st.fase='fechando';bx.style.transformOrigin='0 0';m.style.pointerEvents='none';
- const a=bx.animate([{transform:'none'},{transform:t}],{duration:T_FECHAR,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
- [...bx.children].forEach(f=>f.animate([{opacity:1},{opacity:0,offset:.6},{opacity:0}],{duration:T_FECHAR,fill:'forwards'}));
- fundoInicio(1);requestAnimationFrame(()=>fundo(0,T_FECHAR));
+ const a=bx.animate([{transform:'none'},{transform:t}],{duration:T,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+ [...bx.children].forEach(f=>f.animate([{opacity:1},{opacity:0,offset:.6},{opacity:0}],{duration:T,fill:'forwards'}));
+ fundoInicio(1);requestAnimationFrame(()=>fundo(0,T));
  st.anim=a;a.onfinish=()=>{st.anim=null;m.style.pointerEvents='';fn();limparBx();fim()};
 }
 
 /* ---------- 2. metamorfose: card do treino do dia ⇄ barra do treino ---------- */
+// card laranja → barra do treino; botão fixo "Começar treino" → barra de ação "✓ Concluir série"; itens da lista → títulos dos cards
 function partesTreino(){
- const h=$('#app .hero');
- if(h&&h.querySelector('[data-a=start]'))return{box:h,tt:h.querySelector('h2'),itens:[...h.querySelectorAll('li')]};
+ const h=$('#app .hero'),c=$('#app .cta-fixa');
+ if(h&&c&&c.querySelector('[data-a=start]'))return{box:h,tt:h.querySelector('h2'),cta:c,itens:[...h.querySelectorAll('li')]};
  const b=$('#app .bar');
- if(b)return{box:b,tt:b.querySelector('.bn'),itens:[...document.querySelectorAll('#app .ex[data-ix] h3')]};
+ if(b)return{box:b,tt:b.querySelector('.bn'),cta:$('#app .acao-fixa'),itens:[...document.querySelectorAll('#app .ex[data-ix] h3')]};
  return null;
 }
-function nomearTreino(p,on){if(!p)return;p.box.style.viewTransitionName=on?'g-card':'';if(p.tt)p.tt.style.viewTransitionName=on?'g-tt':'';p.itens.forEach((el,i)=>el.style.viewTransitionName=on?'g-li-'+i:'')}
+function nomearTreino(p,on){if(!p)return;p.box.style.viewTransitionName=on?'g-card':'';if(p.tt)p.tt.style.viewTransitionName=on?'g-tt':'';if(p.cta)p.cta.style.viewTransitionName=on?'g-cta':'';p.itens.forEach((el,i)=>{if(visivel(el)||!on)el.style.viewTransitionName=on?'g-li-'+i:''})}
 function metamorfose(fn){
- const p0=partesTreino();
- if(RM()||!p0||!visivel(p0.box)){fn();return}
+ const p0=partesTreino(),nv=nivel('comecar');
+ if(RM()||nv==='nenhum'||!p0||!visivel(p0.box)){fn();return}
  if(temVT()){
-  const html=document.documentElement;html.classList.add('g-vt-abrir');nomearTreino(p0,true);let p1=null;
-  let vt;try{vt=document.startViewTransition(()=>{nomearTreino(p0,false);fn();p1=partesTreino();nomearTreino(p1,true)})}catch(e){nomearTreino(p0,false);html.classList.remove('g-vt-abrir');fn();return}
+  const html=document.documentElement,cl=classeVT(nv,'g-vt-abrir');html.classList.add(...cl);nomearTreino(p0,true);let p1=null;
+  let vt;try{vt=document.startViewTransition(()=>{nomearTreino(p0,false);fn();p1=partesTreino();nomearTreino(p1,true)})}catch(e){nomearTreino(p0,false);html.classList.remove(...cl);fn();return}
   vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});
-  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove('g-vt-abrir');nomearTreino(p0,false);nomearTreino(p1,false)});
+  vt.finished.catch(()=>{}).finally(()=>{html.classList.remove(...cl);nomearTreino(p0,false);nomearTreino(p1,false)});
   return;
  }
  const r0=p0.box.getBoundingClientRect();fn();
  const p1=partesTreino();if(!p1)return;const r1=p1.box.getBoundingClientRect();if(!r1.width||!r1.height)return;
  const sx=r0.width/r1.width,sy=r0.height/r1.height,dx=r0.left-r1.left,dy=r0.top-r1.top;
- p1.box.animate(MOLA_CSS.map(p=>({transformOrigin:'0 0',transform:`translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${sx+(1-sx)*p},${sy+(1-sy)*p})`})),{duration:T_ABRIR,easing:'linear'});
- [...p1.box.children].forEach(f=>f.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:T_ABRIR}));
+ const T=T_ABRIR*fator(nv);
+ p1.box.animate(MOLA_CSS.map(p=>({transformOrigin:'0 0',transform:`translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${sx+(1-sx)*p},${sy+(1-sy)*p})`})),{duration:T,easing:'linear'});
+ [...p1.box.children].forEach(f=>f.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:T}));
 }
 
 /* ---------- histórico do Progresso: o item cresce no lugar (FLIP) ---------- */
@@ -234,6 +243,7 @@ document.addEventListener('pointercancel',e=>soltarSheet(e,true));
 /* ---------- 3b. linha de série: direita conclui, esquerda apaga ---------- */
 const REVELA=96;// largura do botão Apagar quando a linha fica aberta
 let sw=null,aberta=null,suprimir=0;
+const semMovSerie=()=>nivel('serie')==='nenhum';// marcar série nunca anima depois de soltar
 const linhaSel=(ix,si)=>`#app .ex[data-ix="${ix}"] .set[data-si="${si}"]`;
 function fundoLinha(row){
  let f=row.previousElementSibling;
@@ -255,7 +265,7 @@ function pintarLinha(row,x){
 function limparLinha(row){if(!row)return;row.classList.remove('g-arrasta');row.style.transform='';const f=row.previousElementSibling;if(f&&f.classList.contains('g-acao'))f.remove()}
 function fecharAberta(){
  const a=aberta;aberta=null;if(!a||!a.row.isConnected)return;
- const an=voltarMola(a.row,a.x,0,x=>`translateX(${x}px)`);
+ const an=voltarMola(a.row,a.x,0,x=>`translateX(${x}px)`,semMovSerie());
  const fim=()=>{if(aberta&&aberta.row===a.row)return;limparLinha(a.row)};if(an)an.onfinish=fim;else fim();
 }
 document.addEventListener('pointerdown',e=>{
@@ -299,12 +309,12 @@ function soltarLinha(e,cancelou){
  if(!cancelou&&x>0&&!feita&&(x>W*.35||(v>.5&&x>16)))return concluirLinha(row,x);
  if(!cancelou&&x<0&&(x<-W*.5||(v<-.5&&x<-16&&s.base===0)))return apagarLinha(row,x,v);
  if(!cancelou&&x<-REVELA*.6&&v<=.3){// fica aberta mostrando Apagar
-  const an=RM()?null:row.animate([{transform:`translateX(${x}px)`},{transform:`translateX(${-REVELA}px)`}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const an=semMovSerie()?null:row.animate([{transform:`translateX(${x}px)`},{transform:`translateX(${-REVELA}px)`}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});
   row.style.transform=`translateX(${-REVELA}px)`;aberta={row,x:-REVELA};
   const f=row.previousElementSibling;f&&f.querySelector('.g-apagar')?.removeAttribute('tabindex');
   pintarLinha(row,-REVELA);return;
  }
- const an=voltarMola(row,x,v,y=>`translateX(${y}px)`);
+ const an=voltarMola(row,x,v,y=>`translateX(${y}px)`,semMovSerie());
  const fim=()=>limparLinha(row);if(an)an.onfinish=()=>{if(!sw||sw.row!==row)fim()};else fim();
 }
 document.addEventListener('pointerup',e=>soltarLinha(e,false));
@@ -315,28 +325,27 @@ function concluirLinha(row,x){
  const{ix,si}=ixsi(row),ck=row.querySelector('[data-a=check]');
  vib(15);ck.click();// mesma ação do ✓ (valida carga/reps, inicia o descanso, salva)
  if(row.isConnected){// não concluiu (faltou carga): volta e o campo já está em foco
-  const an=voltarMola(row,x,0,y=>`translateX(${y}px)`);const fim=()=>limparLinha(row);if(an)an.onfinish=fim;else fim();return;
+  const an=voltarMola(row,x,0,y=>`translateX(${y}px)`,semMovSerie());const fim=()=>limparLinha(row);if(an)an.onfinish=fim;else fim();return;
  }
- const nova=$(linhaSel(ix,si));if(nova)voltarMola(nova,x,0,y=>`translateX(${y}px)`);
+ const nova=$(linhaSel(ix,si));if(nova)voltarMola(nova,x,0,y=>`translateX(${y}px)`,semMovSerie());
 }
 function apagarLinha(row,x,v){
  const{ix,si}=ixsi(row),card=row.closest('.ex'),W=row.offsetWidth;
  // onde estava cada coisa abaixo, para deslizar até o lugar novo
  const antes=[];
  card.querySelectorAll('.set[data-si]').forEach(r=>{const k=+r.dataset.si;if(k>si)antes.push([linhaSel(ix,k-1),r.getBoundingClientRect().top])});
- const ult=card.querySelector(':scope > .row:last-child');if(ult)antes.push([`#app .ex[data-ix="${ix}"] > .row:last-child`,ult.getBoundingClientRect().top]);
  document.querySelectorAll('#app > .card').forEach((c,i)=>{if(c.compareDocumentPosition(card)&Node.DOCUMENT_POSITION_PRECEDING)antes.push([`#app > .card:nth-child(${i+1})`,c.getBoundingClientRect().top])});
  const agir=()=>{
   const f=row.previousElementSibling,b=f&&f.querySelector('.g-apagar');
   if(b)b.click();
   if(row.isConnected){// não apagou (mínimo de 1 série)
-   const an=voltarMola(row,desloc(row).x||x,0,y=>`translateX(${y}px)`);const fim=()=>limparLinha(row);if(an)an.onfinish=fim;else fim();return;
+   const an=voltarMola(row,desloc(row).x||x,0,y=>`translateX(${y}px)`,semMovSerie());const fim=()=>limparLinha(row);if(an)an.onfinish=fim;else fim();return;
   }
-  if(RM())return;
+  if(semMovSerie())return;
   antes.forEach(([sel,top])=>{const el=$(sel);if(!el)return;const dy=top-el.getBoundingClientRect().top;if(Math.abs(dy)>.5)voltarMola(el,dy,0,y=>`translateY(${y}px)`)});
  };
  vib(15);
- if(RM()){agir();return}
+ if(semMovSerie()){agir();return}
  const dist=W+24+x,vv=Math.max(-v,1.4);
  const a=row.animate([{transform:`translateX(${x}px)`},{transform:`translateX(${-W-24}px)`}],{duration:clamp(dist/vv,90,200),easing:'cubic-bezier(.3,.6,.5,1)',fill:'forwards'});
  a.onfinish=agir;
@@ -388,12 +397,21 @@ if(!IOS){
 }
 
 /* ---------- 5. carrosséis com encaixe ---------- */
+// encaixe vertical da tela de treino só durante a rolagem com o dedo
+let dedo=false,snapT=0;
+const snapFim=()=>{clearTimeout(snapT);snapT=setTimeout(()=>{if(!dedo)document.documentElement.classList.remove('g-snap')},260)};
+document.addEventListener('touchstart',()=>{dedo=true},{passive:true,capture:true});
+document.addEventListener('touchend',e=>{if(!e.touches.length){dedo=false;snapFim()}},{passive:true,capture:true});
+document.addEventListener('touchcancel',()=>{dedo=false;snapFim()},{passive:true,capture:true});
+addEventListener('scroll',()=>{if(dedo&&!document.documentElement.classList.contains('g-snap')&&$('#app .bar'))document.documentElement.classList.add('g-snap');if(!dedo)snapFim()},{passive:true});
+
 const SETA=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
 function centralizar(sc,el){if(el)sc.scrollLeft=el.offsetLeft-(sc.clientWidth-el.offsetWidth)/2}
 function atualizarCar(w){
  const sc=w.querySelector('.g-sc');if(!sc)return;
  const max=sc.scrollWidth-sc.clientWidth,x=sc.scrollLeft;
  w.classList.toggle('g-rola',max>2);w.classList.toggle('g-ini',x<=2);w.classList.toggle('g-fim',x>=max-2);
+ w.querySelector('.g-esq').hidden=!(max>2&&x>2);w.querySelector('.g-dir').hidden=!(max>2&&x<max-2);// sem faixa rolável, nada de seta
  const tr=w.querySelector('.g-trilho'),i=tr&&tr.firstElementChild;
  if(i&&max>2){const tw=tr.clientWidth,r=sc.clientWidth/sc.scrollWidth;i.style.transform=`translateX(${x/sc.scrollWidth*tw}px) scaleX(${r})`}
 }
@@ -410,26 +428,13 @@ function carrossel(sc,rotulo){
 }
 const passo=sc=>{const f=sc.firstElementChild;return f?f.offsetWidth+8:120};
 function rolar(sc,d,pagina){sc.scrollBy({left:d*(pagina?Math.max(passo(sc),sc.clientWidth*.75):passo(sc)),behavior:RM()?'auto':'smooth'})}
-let focoPex=null;
-function seletorPex(){
- const sel=$('#pex');if(!sel||sel.dataset.g)return;
- sel.dataset.g='1';sel.hidden=true;
- const lab=$('label[for=pex]');if(lab)lab.id='pex-l';
- const box=document.createElement('div');box.className='chips g-pex';box.setAttribute('role','group');box.setAttribute('aria-labelledby','pex-l');
- box.innerHTML=[...sel.options].map(o=>`<button type="button" data-g-pex="${esc(o.value)}" aria-pressed="${o.selected}" class="${o.selected?'on':''}">${esc(o.textContent)}</button>`).join('');
- sel.after(box);
- if(focoPex!=null){const b=[...box.children].find(b=>b.dataset.gPex===focoPex);focoPex=null;b&&b.focus({preventScroll:true})}
-}
 function realcar(){
- seletorPex();
  document.querySelectorAll('#app .week').forEach(sc=>carrossel(sc,'Dias da semana'));
  document.querySelectorAll('#app .chips').forEach(sc=>carrossel(sc,null));
 }
 document.addEventListener('click',e=>{
  const s=e.target.closest('[data-g-seta]');
  if(s){const sc=s.closest('.g-car').querySelector('.g-sc');rolar(sc,+s.dataset.gSeta,true);return}
- const p=e.target.closest('[data-g-pex]');
- if(p){const sel=$('#pex');if(!sel)return;sel.value=p.dataset.gPex;focoPex=p.dataset.gPex;sel.dispatchEvent(new Event('change',{bubbles:true}))}
 });
 document.addEventListener('keydown',e=>{
  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='Home'&&e.key!=='End')return;

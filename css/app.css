@@ -211,3 +211,48 @@ body.mo{overflow:hidden}
 #atualizar.on{display:flex}#atualizar span{flex:1}#atualizar button{min-height:44px}
 /* com o aviso aberto durante o treino, a barra fixa (relógio + Finalizar) desce para não ficar escondida atrás dele */
 body:has(#atualizar.on) .bar{top:calc(max(10px,env(safe-area-inset-top,0px)) + 64px)}
+
+/* ===== Leis de UX (feat/ux-leis): Fitts, Hick, Doherty e frequência de uso ===== */
+:root{--nav-h:70px;--safe-b:env(safe-area-inset-bottom,0px)}
+/* Fitts: ação principal grande, larga e fixa na zona do polegar (logo acima da navegação) */
+.cta-fixa,.acao-fixa{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--safe-b));z-index:5;max-width:880px;margin:0 auto;display:flex;gap:8px;padding:12px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:linear-gradient(#11121400,var(--bg) 14px)}
+.cta{flex:1;min-height:60px;font-size:20px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;padding:6px 14px;box-shadow:0 6px 18px #0008}
+.cta small{font-size:13px;font-weight:500;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acao-fixa .fin{flex:none;min-height:60px;min-width:104px;border-radius:14px;background:var(--pn2);border:1px solid var(--ln2)}
+body:has(.cta-fixa),body:has(.acao-fixa){padding-bottom:calc(var(--nav-h) + 96px + var(--safe-b))}
+body:has(.acao-fixa) #rest{bottom:calc(var(--nav-h) + 84px + var(--safe-b))}
+body.resting:has(.acao-fixa){padding-bottom:calc(var(--nav-h) + 166px + var(--safe-b))}
+body:has(.cta-fixa) #toast,body:has(.acao-fixa) #toast{bottom:calc(var(--nav-h) + 88px + var(--safe-b))}
+body.resting:has(.acao-fixa) #toast{bottom:calc(var(--nav-h) + 156px + var(--safe-b))}
+/* Hick: um controle só para trocar o treino, que abre a lista */
+.hero-t{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hero .trocar{background:#1a0a0326;color:#1a0a03;min-height:44px;border-radius:999px;padding:0 16px}
+.lista{display:grid;gap:8px;margin-top:12px}
+.lista button{text-align:left;min-height:60px;display:flex;flex-direction:column;justify-content:center;padding:8px 14px;border-radius:12px}
+.lista button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ac)}
+.lista small{color:var(--mu);font-weight:400;font-size:14px}
+/* card do exercício: o que não é série vai para o menu ⋯ */
+.ex .mais{flex:none;min-width:48px;min-height:48px;padding:0;font-size:26px;line-height:1;background:none;color:var(--mu);border-radius:12px}
+.ex .mais[aria-expanded=true]{background:var(--pn2);color:var(--ink)}
+.ex-menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ex-menu>*{min-height:48px}
+.ex-menu button:disabled{opacity:.45;cursor:default}
+a.bt{display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--pn2);color:var(--ink);font-weight:600;text-decoration:none}
+/* Semana: editor da ficha fechado por padrão */
+.ficha>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;margin:-4px 0}
+.ficha>summary::-webkit-details-marker{display:none}
+.fi-n{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.fi-ed{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--pn2);color:var(--ink);font-weight:600;font-size:14px}
+.ficha[open] .fi-ed{font-size:0}.ficha[open] .fi-ed::after{content:'Fechar';font-size:14px}
+.ficha>summary:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:8px}
+/* biblioteca: a busca esconde cards em vez de redesenhar */
+.lib button[hidden]{display:none}
+/* Doherty: histórico longo só é desenhado quando aparece na tela */
+details.hs{content-visibility:auto;contain-intrinsic-size:auto 64px}
+.hs summary{min-height:44px}
+/* frequência de uso (js/uso.js): quanto mais usa, menos mexe; série e stepper nunca animam */
+html[data-mov-aba=curto] #app.tr{animation-duration:.08s}
+html[data-mov-aba=nenhum] #app.tr{animation:none}
+html[data-mov-serie=nenhum] .set.just,html[data-mov-serie=nenhum] .set.just .ck{animation:none}
+/* Fitts: links do crédito da mídia eram alvos de 15px de altura */
+.mid-cr a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;vertical-align:middle}
