@@ -58,7 +58,7 @@ function figura(x,f,tam){
  const nome=x.n||x.id;
  if(!f)return `<div class="anim anim-${tam} sem">${vazio(tam==='g'?'Sem ilustração para este exercício. Que tal colar um vídeo aqui embaixo?':'')}</div>`;
  const [a,b]=quadros(x.id,f),rot=f==='ilu'?['relaxado','contraído']:['início','fim'];
- const img=(src,i)=>`<img class="q q${i}" src="${esc(src)}" alt="${i&&tam!=='g'?'':esc(nome+': '+rot[i])}" ${tam==='g'?'':'loading="lazy" '}data-mid${i&&tam!=='g'?' aria-hidden="true"':''}>`;
+ const img=(src,i)=>`<img class="q q${i}" src="${esc(src)}" alt="${i&&tam!=='g'?'':esc(nome+': '+rot[i])}" ${tam==='g'?'':'loading="lazy" '}decoding="async" data-mid${i&&tam!=='g'?' aria-hidden="true"':''}>`;
  return `<div class="anim anim-${tam} f-${f}"><div class="anim-q">${img(a,0)}${tam!=='e'?img(b,1):''}</div>${vazio(tam==='g'?'Não deu pra carregar a imagem (sem internet?).':'')}
   ${tam==='g'?`<div class="anim-rot" aria-hidden="true"><span>${rot[0]}</span><span>${rot[1]}</span></div><button class="anim-pp" data-a="mid-pp" aria-pressed="false" aria-label="Pausar animação">${PAUSA}</button>`:''}</div>`;
 }
