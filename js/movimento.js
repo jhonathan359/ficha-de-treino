@@ -105,6 +105,8 @@ export function cascata(els,o={}){
  return vs.length;
 }
 let telaAnt=null,telaAnt0=null;
+// js/gestos.js marca <html class="g-trans"> enquanto o card cresce / a tela se transforma
+const emTransicao=()=>document.documentElement.classList.contains('g-trans');
 function telaDesenhada(){
  const app=$('#app');if(!app)return;
  app.removeAttribute('aria-busy');
@@ -112,6 +114,7 @@ function telaDesenhada(){
  if(chave===telaAnt)return;telaAnt=chave;
  if(ativo)return;
  const k=telaAnt0===null?1:escala('aba');telaAnt0=chave;if(!k)return;// primeira tela do app: sempre; trocar aba: conforme o uso
+ if(emTransicao())return;// a tela nova chegou por uma View Transition / FLIP (js/gestos.js): nada de cascata por cima
  // a ação fixa (Começar treino) aparece na hora, fora da cascata
  cascata([...app.children].filter(c=>!c.matches('.cta-fixa,.acao-fixa')).flatMap(c=>c.matches('.stats,.lib,.week')?[...c.children]:[c]),{dur:Math.round(D.cascata*k),total:Math.round(D.cascataMax*k)});
 }
@@ -338,7 +341,8 @@ const obs=new MutationObserver(recs=>{
  if(tela)telaDesenhada();
  obs.takeRecords();// descarta as mudanças que este próprio callback fez
 });
-function rolaPendentes(){
+function rolaPendentes(n=0){
+ if(emTransicao()&&n<20)return setTimeout(()=>rolaPendentes(n+1),50);// o modal ainda está encolhendo até o card
  pendentes.splice(0).forEach(([el,de,ag])=>{if(el.isConnected&&el.textContent===ag){odometro(el,ag,{de});destaque(el.closest('.st')||el)}});
 }
 function liga(){
