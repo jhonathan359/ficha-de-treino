@@ -25,13 +25,14 @@ Nomes, PINs, e-mails e modo de cada um: `std` (progressão dupla) ou `base` (com
 
 ## Subir na Vercel com Supabase
 
-1. **Supabase:** crie um projeto e rode `supabase/schema.sql` no SQL Editor.
+1. **Supabase:** crie um projeto. No `supabase/schema.sql`, troque os dois e-mails de exemplo (`ele@exemplo.com`, `ela@exemplo.com`) pelos de vocês e rode no SQL Editor. Só esses e-mails leem e gravam os dados.
 2. Em *Authentication > Providers > Email*, desligue "Allow new users to sign up".
 3. Em *Authentication > Users*, crie as duas contas (e-mail e senha).
 4. **config.js:** preencha `supabase.url`, `supabase.anonKey` (*Project Settings > API*) e o `email` de cada um. A anon key é pública por natureza: quem protege os dados são as regras do `schema.sql`.
 5. **Vercel:** importe o repositório (sem framework, sem build). Em *Settings > Environment Variables*:
    - `ANTHROPIC_API_KEY`: sua chave da API da Anthropic (nunca no código)
    - `SUPABASE_URL` e `SUPABASE_ANON_KEY`: os mesmos do `config.js`
+   - `CASAL_EMAILS`: os dois e-mails separados por vírgula (só eles usam o coach e gastam a chave)
    - `ANTHROPIC_MODEL` (opcional, padrão `claude-sonnet-5-5`)
 6. Deploy. Com o Supabase preenchido, o PIN deixa de valer e o login vira e-mail e senha.
 

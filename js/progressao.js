@@ -17,7 +17,7 @@ const arred = (v, inc) => inc ? Math.max(0, Math.round(v / inc) * inc) : v;
 // últimas `n` vezes que o exercício foi feito (séries feitas), do mais novo pro mais antigo
 export function ultimas(S, ex, n = 2, pular) {
   const out = [];
-  for (const s of S) { if (s.id === pular) continue; const i = s.items && s.items.find(i => i.ex === ex); if (i && i.sets && i.sets.length) { out.push(i.sets); if (out.length >= n) break } }
+  for (const s of S) { if (pular && s.id === pular) continue; const i = s.items && s.items.find(i => i.ex === ex); if (i && i.sets && i.sets.length) { out.push(i.sets); if (out.length >= n) break } }
   return out;
 }
 
@@ -32,8 +32,9 @@ export function sugerir(item, x, S, modo = 'std') {
       : kg0 ? `Primeira vez: comece com ${fmt(kg0)} kg e ajuste até as últimas reps ficarem difíceis, sem perder a técnica.`
         : T === 'kg' ? 'Primeira vez: escolha uma carga em que sobrem 2 reps no tanque.' : `Primeira vez: faça ${lo}${un} com técnica limpa.`
   };
-  const last = h[0], n = last.length, kg = T === 'kg' ? Math.max(...last.map(s => +s.w || 0)) : 0, reps = last.map(s => +s.r || 0);
-  const top = reps.every(r => r >= hi), min = reps.every(r => r >= lo);
+  // séries de referência: as da ficha, ou mais se já cresceram (iniciante); pular série num dia corrido não diminui a próxima
+  const last = h[0], n = Math.max(last.length, sets0), kg = T === 'kg' ? Math.max(...last.map(s => +s.w || 0)) : 0, reps = last.map(s => +s.r || 0);
+  const top = last.length >= sets0 && reps.every(r => r >= hi), min = reps.every(r => r >= lo);// só conta o topo com todas as séries feitas
   if (top) {
     if (modo === 'base' && n < (+item.sm || sets0)) return { kg, sets: n + 1, reps: lo, tag: 'sets', note: `Fechou ${hi}${un} em todas. Antes de pôr peso, ganha mais uma série.` };
     if (T === 'time') return { kg: 0, sets: n, reps: Math.min(hi + 15, Math.max(...reps) + 5), tag: 'up', note: 'Teto batido: +5 segundos por série.' };

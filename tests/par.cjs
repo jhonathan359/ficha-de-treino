@@ -14,7 +14,7 @@ const UMD=`window.supabase={createClient(){
  const auth={async getSession(){return{data:{session:ls('falso.sb')}}},
   async signInWithPassword({email,password}){const r=await __sb('login',{email,password});if(!r)return{data:{},error:{message:'Invalid login'}};localStorage.setItem('falso.sb',JSON.stringify(r));return{data:{user:r.user,session:r},error:null}},
   async signOut(){localStorage.removeItem('falso.sb')}};
- const from=t=>({select:async()=>({data:await __sb('select',{t}),error:null}),upsert:async row=>{await __sb('upsert',{t,row});return{error:null}}});
+ const from=t=>({select:()=>({range:async(a,b)=>({data:(await __sb('select',{t})).slice(a,b+1),error:null})}),upsert:async row=>{await __sb('upsert',{t,row});return{error:null}}});
  const H=[];window.__sbRT=(t,row)=>H.forEach(h=>h.t===t&&h.f({new:row}));
  const channel=()=>{const c={on(ev,f,cb){H.push({t:f.table,f:cb});return c},subscribe(){return c}};return c};
  return{auth,from,channel,storage:{from:()=>({async upload(){return{error:null}},getPublicUrl:p=>({data:{publicUrl:'https://falso.supabase.co/v/'+p}})})}};
@@ -31,13 +31,15 @@ const UMD=`window.supabase={createClient(){
     await ctx.route(srv.url+'/config.js',r=>r.fulfill({status:200,contentType:'text/javascript',body:CONFIG}));
     await ctx.route(srv.url+'/api/chat',async r=>{chat.push({auth:r.request().headers().authorization,body:JSON.parse(r.request().postData())});
       r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:'Faz **3 × 10** com calma.\n- aquece antes'})})});
+    const est={offline:false};
     await ctx.exposeFunction('__sb',async(op,a)=>{
+      if(est.offline)throw new Error('sem internet');
       if(op==='login'){const ok=CONTAS[a.email]===a.password;return ok?{access_token:'tok-'+a.email.split('@')[0],user:{email:a.email}}:null}
       if(op==='select')return[...banco[a.t].values()];
       if(op==='upsert'){banco[a.t].set(a.row.id,JSON.parse(JSON.stringify(a.row)));
         for(const p of paginas)p.evaluate(([t,row])=>window.__sbRT&&window.__sbRT(t,row),[a.t,a.row]).catch(()=>{});return true}
     });
-    const p=await ctx.newPage();paginas.push(p);
+    const p=await ctx.newPage();p.est=est;paginas.push(p);
     p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/fonts\.g/.test(m.text())&&erros.push(m.text()));
     return p;
   };
@@ -49,7 +51,11 @@ const UMD=`window.supabase={createClient(){
     await entrar(B,'ela@teste.dev','errada');
     ok(await ate(B,()=>/não batem/.test(document.querySelector('#lg-msg').textContent)),'senha errada mostra aviso e não entra');
     await B.fill('#lg-se','senha-ela');await B.click('.lg-form [type=submit]');await B.waitForSelector('[data-a=trocar]');
+    // o Ele já usava o app antes (versão de uma pessoa): exercício próprio e vídeo salvos só no aparelho dele
+    await A.goto(srv.url+'/index.html#hoje');await A.evaluate(()=>localStorage.setItem('ficha.v1',JSON.stringify({R:{week:[null,'A','B','C','A','B',null],videos:{supino:'https://youtu.be/dQw4w9WgXcQ'},custom:[{id:'c-1',n:'Pulldown corda',m:'Costas',eq:'Polia',s:[],e:[]}]},S:[]})));
     await entrar(A,'ele@teste.dev','senha-ele');await A.waitForSelector('[data-a=trocar]');
+    ok(await ate(B,()=>{const p=JSON.parse(localStorage.getItem('ficha.par'));return p&&p.custom.some(x=>x.id==='c-1')&&p.videos.supino}),'exercício próprio e vídeo da versão antiga chegam no aparelho dela');
+    ok(await ate(A,()=>{const p=JSON.parse(localStorage.getItem('ficha.par'));return p&&p.custom.some(x=>x.id==='c-1')}),'e continuam no aparelho dele');
     ok(await A.evaluate(()=>JSON.parse(localStorage.getItem('ficha.perfil')))==='ele'&&await B.evaluate(()=>JSON.parse(localStorage.getItem('ficha.perfil')))==='ela','cada aparelho entra no perfil do e-mail');
     ok(await ate(A,()=>/nuvem/.test(document.querySelector('#sync').textContent)),'topo mostra "Salvo na nuvem"');
 
@@ -102,6 +108,25 @@ const UMD=`window.supabase={createClient(){
     ok(/FICHAS:/.test(chat[0].body.system)&&/Ela \(iniciante/.test(chat[0].body.system)&&chat[0].body.messages.at(-1).content==='Posso trocar o agachamento?','coach recebe as fichas dos dois e a pergunta');
     await A.reload();await A.waitForSelector('#chat .msg.u');
     ok(await A.locator('#chat .msg').count()===2,'conversa fica salva no aparelho');
+
+    console.log('Sem internet');
+    await A.goto(srv.url+'/index.html#hoje');await A.waitForSelector('[data-a=trocar]');
+    await A.click('[data-a=trocar]');await A.click('[data-a=pick][data-p=C]');await A.click('[data-a=start]');await A.waitForSelector('#w-0-0');
+    await A.fill('#w-0-0','50');await A.click('[data-a=check-cur]');
+    ok(await ate(A,()=>true)&&await new Promise(r=>setTimeout(r,2200)).then(()=>banco.logs.get('ativo_ele').data.a&&banco.logs.get('ativo_ele').data.a.plan==='C'),'treino em andamento subiu pra nuvem');
+    A.est.offline=true;
+    await A.click('[data-a=finish]');await A.waitForSelector('#mbx .resumo');await A.click('#mbx [data-a=m-x]');
+    ok(await A.evaluate(()=>JSON.parse(localStorage.getItem('ficha.fila')||'[]').some(x=>x.id==='ativo_ele')),'sem internet, a gravação fica na fila do aparelho');
+    await A.goto(srv.url+'/index.html#progresso');await A.waitForSelector('#app .card');
+    const idC=await A.evaluate(()=>JSON.parse(localStorage.getItem('ficha.v1')).S[0].id);
+    await A.evaluate(()=>document.querySelectorAll('details.hs').forEach(d=>d.open=true));
+    await A.click(`[data-a=del-s][data-s="${idC}"]`);await A.click('[data-a=ask-ok]');
+    A.est.offline=false;await A.reload();await A.waitForSelector('#app .card');
+    await A.goto(srv.url+'/index.html#hoje');await A.waitForSelector('[data-a=start],[data-a=trocar]');
+    ok(await A.locator('#w-0-0').count()===0,'treino finalizado offline não volta como "em andamento"');
+    ok(await ate(A,()=>true)&&await new Promise(r=>setTimeout(r,800)).then(()=>banco.logs.get('ativo_ele').data.a===null),'na volta da internet, a nuvem fica sabendo que acabou');
+    ok(await A.evaluate(id=>!JSON.parse(localStorage.getItem('ficha.v1')).S.some(s=>s.id===id),idC)&&(!banco.logs.get(idC)||banco.logs.get(idC).data.del),'treino apagado offline não volta');
+    ok(await A.evaluate(()=>JSON.parse(localStorage.getItem('ficha.fila')||'[]').length===0),'fila esvaziou');
 
     console.log('Sair');
     await A.goto(srv.url+'/index.html#progresso');await A.click('#conta [data-a=sair]');await A.click('[data-a=ask-ok]');

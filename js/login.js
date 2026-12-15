@@ -18,7 +18,7 @@ function perfis() {
 function teclado() {
   const u = USERS[quem];
   tela(`<button class="gh lg-volta" data-lg="voltar">‹ Trocar perfil</button><h1 id="lg-tt">Oi, ${esc(u.nome)}</h1><p class="mu" id="lg-msg" role="status" aria-live="polite">Digite seu PIN</p>
-  <div class="lg-pts" aria-hidden="true">${[0, 1, 2, 3].map(i => `<i class="${i < pin.length ? 'f' : ''}"></i>`).join('')}</div>
+  <div class="lg-pts" aria-hidden="true">${[...Array(tamPin())].map((_, i) => i).map(i => `<i class="${i < pin.length ? 'f' : ''}"></i>`).join('')}</div>
   <div class="lg-tec">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-lg="n" data-n="${n}">${n}</button>`).join('')}<span></span><button data-lg="n" data-n="0">0</button><button data-lg="apaga" aria-label="Apagar">⌫</button></div>`);
 }
 function formEmail(msg) {
@@ -27,8 +27,9 @@ function formEmail(msg) {
   <label class="lab" for="lg-se">Senha</label><input id="lg-se" type="password" autocomplete="current-password" required>
   <button class="pri cta" type="submit">Entrar</button></form>`);
 }
+const tamPin = () => Math.max(1, String(USERS[quem].pin || '').length);
 function digita(n) {
-  if (pin.length >= 4) return;
+  if (pin.length >= tamPin()) return;
   pin += n; atualizaPts();
   if (pin.length < String(USERS[quem].pin || '').length) return;
   if (pin === String(USERS[quem].pin)) { const u = quem; pin = ''; fecha(); fim(u); return }

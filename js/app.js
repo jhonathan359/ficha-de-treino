@@ -117,7 +117,8 @@ const dadosDe=u=>P.d[u]||(P.d[u]={plans:null,S:[],A:null,tp:0});
 const SDe=u=>u===me?S:dadosDe(u).S;
 // fichas padrão (ABC); pra quem está começando, convertidas (menos séries, faixa mais alta)
 function padrao(u){const d=JSON.parse(JSON.stringify(DEF.plans));if(modoDe(u)==='base')for(const k in d)d[k].items=d[k].items.map(i=>paraIniciante(i,exById(i.ex)));return d}
-function planosDe(u){if(u===me)return R.plans;const d=dadosDe(u);if(!d.plans)d.plans=padrao(u);return d.plans}
+// a ficha do outro que ainda não chegou da nuvem é a padrão, provisória (d.padrao: js/par.js grava com tempo baixo)
+function planosDe(u){if(u===me)return R.plans;const d=dadosDe(u);if(!d.plans){d.plans=padrao(u);d.padrao=true}return d.plans}
 const converter=(i,u)=>modoDe(u)==='base'?paraIniciante(i,exById(i.ex)):paraDupla(i);
 const hj=()=>dkey(new Date());
 // treino em andamento do outro, se for de hoje
@@ -140,7 +141,7 @@ const faltaMin=a=>Math.max(1,Math.round(a.items.reduce((n,i)=>n+i.sets.filter(x=
 function mateTxt(){
  const m=mate(me);if(!m)return'';const a=ativoDe(m);
  if(a){const c=contaSeries(a);return nome(m)+': '+c.f+'/'+c.t+' séries'}
- return SDe(m).some(s=>s.date===hj())?nome(m)+': terminou':'';
+ const s=SDe(m)[0];return s&&s.date===hj()?nome(m)+': terminou':'';// histórico do mais novo pro mais antigo
 }
 /* cardio de quem termina antes: depois de fechar a musculação, enquanto o outro ainda treina */
 const CARDIO={esteira:['Esteira inclinada','caminhada, 8–12% de inclinação'],bike:['Bicicleta','giro leve, carga baixa'],eliptico:['Elíptico','ritmo constante'],escada:['Escada','passo lento']};
@@ -247,7 +248,7 @@ function setRows(i,ix,prev,cur){
    o resto (e o card de adicionar, com ~30 opções) entra no quadro seguinte (resto). n = quantos cards montar. */
 function vAtivo(n=Infinity){
  const a=active,pg=progresso(),cur=cursor(),tudo=n>=a.items.length;
- return `<div class="bar"><div class="bl"><div class="bt"><span class="clock" id="clk">0:00</span><span class="lab bn">${esc(a.name)}</span></div><div class="lab" id="bpg">${pg.txt}</div></div><i class="bpg" style="width:${pg.pct}%"></i></div>
+ return `<div class="bar"><div class="bl"><div class="bt"><span class="clock" id="clk">0:00</span><span class="lab bn">${esc(a.name)}</span></div><div class="lab" id="bpg">${esc(pg.txt)}</div></div><i class="bpg" style="width:${pg.pct}%"></i></div>
  ${a.items.slice(0,n).map((i,ix)=>cardEx(i,ix,cur)).join('')}
  ${tudo?cauda():''}
  ${barraAcao(cur)}`;
@@ -569,8 +570,8 @@ document.addEventListener('click',ev=>{
  case'reset':ask(`Trocar ${edU()===me?'suas fichas':'as fichas de '+nome(edU())} pelo modelo ABC? Vídeos e exercícios próprios ficam.`,'Trocar',()=>{const u=edU(),d=padrao(u);if(u===me)R.plans=d;else dadosDe(u).plans=d;savePL();if(u===me){DEF.week.forEach((w,i)=>R.week[i]=w);saveP()}render()});break;
  case'del-s':{const id=b.dataset.s;ask('Apagar este treino do histórico?','Apagar',()=>{S=S.filter(s=>s.id!==id);apagarSessao(me,id);cache();render()});break}
  case'ed-p':edP=b.dataset.u;abertas.clear();render();break;
- case'cp-it':{const u=edU(),o=mate(me),i=PLu()[pk].items[ix],op=planosDe(o)[pk];if(!i||!op)break;op.items.push(converter(i,o));salvarPlanos(o,planosDe(o));render();toast(`${exById(i.ex).n} entrou na ficha de ${nome(o)}`);break}
- case'trazer':{const u=edU(),o=UIDS.find(x=>x!==u),pl=PLu(),op=planosDe(o)[pk];if(!op)break;const nv=op.items.filter(y=>!pl[pk].items.some(i=>i.ex===y.ex)).map(y=>converter(y,u));pl[pk].items=syncOrder(pl[pk].items.concat(nv),op.items);savePL();render();toast(nv.length+(nv.length===1?' exercício trazido':' exercícios trazidos'));break}
+ case'cp-it':{const u=edU(),o=UIDS.find(x=>x!==u),i=PLu()[pk].items[ix],op=o&&planosDe(o)[pk];if(!i||!op)break;op.items.push(converter(i,o));if(o===me)saveR();else salvarPlanos(o,planosDe(o));render();toast(`${exById(i.ex).n} entrou na ficha de ${nome(o)}`);break}
+ case'trazer':{const u=edU(),o=UIDS.find(x=>x!==u),pl=PLu(),op=o&&planosDe(o)[pk];if(!op)break;const nv=op.items.filter(y=>!pl[pk].items.some(i=>i.ex===y.ex)).map(y=>converter(y,u));pl[pk].items=syncOrder(pl[pk].items.concat(nv),op.items);savePL();render();toast(nv.length+(nv.length===1?' exercício trazido':' exercícios trazidos'));break}
  case'cardio-go':{const s=S[0];s.cardio={type:cardioT,st:Date.now(),en:0};salvarSessao(me,s);cache();render();break}
  case'cardio-fim':{const s=S[0];if(s&&s.cardio){s.cardio.en=Date.now();salvarSessao(me,s);cache();vib(20);toast('Cardio fechado: '+dur(s.cardio.en-s.cardio.st))}render();break}
  case'vid-rm':{const id=b.dataset.e;ask('Remover o vídeo de vocês desse exercício?','Remover',()=>{if(P.par.lib[id])delete P.par.lib[id].v;saveP();info(id)});break}
@@ -660,7 +661,7 @@ function start(data){
 }
 function boot(p,data){
  me=edP=p;
- const loc=lsGet(LS());if(loc){if(loc.R)R=Object.assign({videos:{},custom:[]},loc.R);if(Array.isArray(loc.S))S=loc.S;tp=loc.tp||0}
+ const loc=lsGet(LS());if(loc){if(loc.R)R=Object.assign({videos:{},custom:[],week:DEF.week.slice()},loc.R);if(Array.isArray(loc.S))S=loc.S;tp=loc.tp||0}
  if(!loc||!loc.R||!loc.R.plans)R.plans=padrao(me);// perfil novo: fichas padrão do modo dele
  carregarLocal(me,R);aliasPar();
  active=(data&&data.active)||lsGet(LSA());telaLigada(!!active);

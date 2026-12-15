@@ -15,12 +15,13 @@ const md = t => {
 };
 const SUG = ['Que exercício dá pra fazer no lugar do agachamento livre?', 'Como eu sei se a carga está certa?', 'Sinto o ombro no supino. O que ajusto?', 'Monta um aquecimento de 5 minutos pra hoje'];
 
-const C = { ctx: null, chat: [], ocupado: false, sample: null };
+const C = { ctx: null, chat: [], ocupado: false, sample: null, de: null };
 const chave = () => K.chat(P.me);
 export function ligarCoach(ctx) { C.ctx = ctx }
 
 export function vCoach() {
-  C.chat = lsGet(chave()) || [];
+  // lê do aparelho uma vez por perfil: redesenhar a tela no meio de uma resposta não pode perder a pergunta
+  if (C.de !== P.me) { C.chat = lsGet(chave()) || []; C.de = P.me }
   return `<div class="card co-cab"><h2>Coach</h2><p class="mu sm-t">Pergunta sobre o treino, troca de exercício, dor, carga. Ele conhece as fichas dos dois e os seus últimos treinos.</p></div>
   <div id="chat" class="chat" aria-live="polite">${msgs()}</div>
   <form class="co-form acao-fixa" data-a-form="coach"><label class="sr" for="co-txt">Pergunta pro coach</label><textarea id="co-txt" rows="1" placeholder="Pergunta pro coach…" enterkeyhint="send"></textarea><button class="pri" type="submit" id="co-env"${C.ocupado ? ' disabled' : ''}>Enviar</button></form>`;
@@ -36,7 +37,7 @@ async function perguntar(q) {
   q = String(q || '').trim(); if (C.ocupado || !q) return;
   C.ocupado = true; C.chat.push({ role: 'user', content: q });
   const hist = C.chat.filter(m => !m.err).slice(-12).map(m => ({ role: m.role, content: m.content }));
-  const a = { role: 'assistant', content: '' }; C.chat.push(a); redesenha();
+  const a = { role: 'assistant', content: '' }; C.chat.push(a); lsSet(chave(), C.chat.filter(m => m !== a).slice(-30)); redesenha();
   const env = $('#co-env'); if (env) env.disabled = true;
   const sistema = C.ctx.contexto();
   try {

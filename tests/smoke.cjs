@@ -258,6 +258,15 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
      ok(/Ela: 0\/\d+ séries/.test(await r.textContent('#bpg')),'barra do treino mostra o progresso do outro');
      await r.click('[data-a=check-cur]');
      ok(await r.evaluate(()=>new Promise(k=>requestAnimationFrame(()=>setTimeout(()=>k(JSON.parse(localStorage.getItem('ficha.ativo.ele')).items[0].sets[0].w),0))))==='62,5','✓ usa a carga da progressão');
+     // editar a ficha do outro no mesmo aparelho não apaga a semana nem quebra o perfil dele
+     await r.goto(srv.url+'/index.html#semana');await r.waitForSelector('#wd1');
+     await r.click('[data-a=ed-p][data-u=ela]');await r.click('[data-a=add-plan]');await r.waitForSelector('details.ficha[data-p=D]');
+     await r.click('[data-p=A] > summary');await r.click('[data-p=A] .it[data-ix="0"] [data-a=cp-it]').catch(()=>{});
+     ok(await r.evaluate(()=>{const v=JSON.parse(localStorage.getItem('ficha.v1'));return!!(v&&v.R&&v.R.plans&&v.R.plans.D)}),'nova ficha criada pros dois (ficha do outro salva na chave dele)');
+     await r.goto(srv.url+'/index.html#progresso');await r.click('#conta [data-a=sair]');await r.click('[data-a=ask-ok]');
+     await r.waitForSelector('[data-lg=perfil][data-u=ela]');await r.click('[data-lg=perfil][data-u=ela]');await pin('4321');
+     await r.goto(srv.url+'/index.html#semana');await r.waitForSelector('#wd1');
+     ok(await r.locator('details.ficha[data-p=D]').count()===1&&await r.locator('.week, #wd1').count()>0,'o outro entra e vê a ficha nova, sem erro');
      await c2.close()}
 
     ok(erros.length===0,'sem erros de console ('+erros.join(' | ')+')');

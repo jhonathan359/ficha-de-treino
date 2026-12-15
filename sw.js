@@ -1,7 +1,7 @@
 // Service worker da Ficha de treino.
 // Suba VERSAO sempre que mudar a lista do app shell ou a lógica daqui:
 // o SW novo instala, o app mostra "Nova versão disponível" e os caches antigos são apagados no activate.
-const VERSAO = 'v7';
+const VERSAO = 'v8';
 const SHELL = `ficha-shell-${VERSAO}`;   // index, css, js, manifest, ícones (stale-while-revalidate)
 const ASSETS = `ficha-assets-${VERSAO}`; // tudo em assets/ (cache-first)
 const FONTES = `ficha-fontes-${VERSAO}`; // Google Fonts (stale-while-revalidate)
