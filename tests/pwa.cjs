@@ -58,7 +58,8 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
     await p.keyboard.press('Escape');
     await p.goto(base+'#hoje');await p.waitForSelector('[data-a=trocar]');
     await p.click('[data-a=trocar]');await p.click('[data-a=pick][data-p=C]');await p.click('[data-a=start]');await p.waitForSelector('#w-0-0');
-    await p.waitForFunction(()=>{const i=document.querySelector('.ex[data-ix="0"] .ex-mini img.q0');return i&&i.complete});
+    // a miniatura ganha o src depois do 1º quadro (js/midia.js, soltarMiniaturas)
+    await p.waitForFunction(()=>{const i=document.querySelector('.ex[data-ix="0"] .ex-mini img.q0');return i&&i.getAttribute('src')&&i.complete});
     ok(await p.evaluate(()=>document.querySelector('.ex[data-ix="0"] .ex-mini img.q0').naturalWidth>0),'treino começa offline com a miniatura do exercício');
     await p.click('[data-a=cancel]');await p.click('[data-a=ask-ok]');
     await ctx.setOffline(false);await p.evaluate(()=>{__trava.pedidos=0;__trava.soltas=0});
@@ -95,7 +96,7 @@ const treino=(id,date,start,ex,w,r)=>({id,date,start,end:start+3e6,plan:'A',name
       await p.setInputFiles('#bk-arq',{name:nome,mimeType:'application/json',buffer:Buffer.from(txt)});
       await p.waitForSelector('#modal.on');
       ok(/Não deu para importar/.test(await p.textContent('#mbx')),'erro ao importar '+nome);
-      ok(await p.locator('#mbx[role=dialog][aria-modal=true]').count()===1&&await p.evaluate(()=>document.querySelector('.wrap').inert),'modal do backup é um diálogo com o fundo inerte');
+      ok(await p.locator('#mbx[role=dialog][aria-modal=true]').count()===1&&await p.waitForFunction(()=>document.querySelector('.wrap').inert,null,{timeout:2000}).then(()=>true,()=>false),'modal do backup é um diálogo com o fundo inerte');
       await p.click('#mbx [data-a=m-x]');
       ok(await p.evaluate(()=>localStorage.getItem('ficha.v1'))===antes,'dados intactos após '+nome);
     }

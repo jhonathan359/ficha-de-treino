@@ -231,6 +231,11 @@ addEventListener('blur',solta);
 /* ---------- 6. cortina nas imagens ---------- */
 function cortina(img){
  if(img._mv)return;img._mv=1;
+ // miniatura do treino nasce sem src (js/midia.js, soltarMiniaturas): o relógio da cortina começa quando o src chega
+ if(!img.getAttribute('src')&&img.hasAttribute('data-src')){const o=new MutationObserver(()=>{if(!img.getAttribute('src'))return;o.disconnect();cortinaJa(img)});o.observe(img,{attributes:true,attributeFilter:['src']});return}
+ cortinaJa(img);
+}
+function cortinaJa(img){
  if(img.complete&&img.naturalWidth)return;// já estava em cache: aparece sem animação
  const t0=performance.now();
  img.addEventListener('load',()=>{
@@ -332,7 +337,7 @@ const obs=new MutationObserver(recs=>{
    else if(t.id==='modal'&&!t.classList.contains('on')&&/(^|\s)on(\s|$)/.test(r.oldValue||''))setTimeout(rolaPendentes,120);
    continue;
   }
-  if(t.id==='app')tela=true;
+  if(t.id==='app'&&![...r.addedNodes].every(n=>n.nodeType!==1||n.hasAttribute('data-lote')))tela=true;// data-lote: resto da tela do treino (js/app.js), não é tela nova
   if(t.id==='toast'&&/Dados importados/.test(t.textContent)){const b=$('[data-a=bk-imp]');b&&sucesso(b)}
   const alvo=t.closest&&t.closest(ALVO_ODO);if(alvo)set.odo.add(alvo);
   r.addedNodes.forEach(n=>varre(n,set));
@@ -345,11 +350,19 @@ function rolaPendentes(n=0){
  if(emTransicao()&&n<20)return setTimeout(()=>rolaPendentes(n+1),50);// o modal ainda está encolhendo até o card
  pendentes.splice(0).forEach(([el,de,ag])=>{if(el.isConnected&&el.textContent===ag){odometro(el,ag,{de});destaque(el.closest('.st')||el)}});
 }
+// ícone do aviso de sugestão (data-URI em css/movimento.css): decodifica no ócio da tela inicial; sem isso o decode
+// síncrono do SVG entra no 1º quadro de "Começar treino" (~6 ms com CPU 4x). A imagem fica no cache do documento.
+function aquecerIcones(){
+ const el=document.createElement('div');el.className='sug';el.hidden=true;document.body.append(el);
+ const m=/^url\("(.+)"\)$/.exec(getComputedStyle(el,'::before').backgroundImage);el.remove();
+ if(m){const i=new Image();aquecerIcones.img=i;i.src=m[1];i.decode&&i.decode().catch(()=>{})}
+}
 function liga(){
  obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['class','placeholder']});
  const set={odo:new Set()};varre(document.body,set);set.odo.forEach(e=>{const k=chaveOdo(e);k&&ultimo.set(k,e.textContent)});
  if($('#app')&&!$('#app .sk-tela'))telaDesenhada();
  // iOS só aplica :active/pointer em botões com algum listener de toque
  document.addEventListener('touchstart',()=>{},{passive:true});
+ (window.requestIdleCallback||setTimeout)(aquecerIcones);
 }
 document.body?liga():addEventListener('DOMContentLoaded',liga);

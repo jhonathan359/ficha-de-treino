@@ -1,5 +1,5 @@
 import {MUS,DIAS,LIB,it,DEF} from './dados.js';
-import {midiaModal,miniatura,blocoVideo,ligarMidia,salvarVideo} from './midia.js';
+import {midiaModal,miniatura,blocoVideo,ligarMidia,salvarVideo,soltarMiniaturas} from './midia.js';
 import {telaLigada,backupCard,ligarPwa} from './pwa.js';
 import {registrar,nivelMovimento,abaPreferida,ligarUso} from './uso.js';
 import './movimento.js';
@@ -58,13 +58,16 @@ function modal(html){
  const m=$('#modal'),bx=$('#mbx');if(!m.classList.contains('on')){modal.ret=document.activeElement;modal.retK=fkey(modal.ret)}
  bx.innerHTML=html;bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');
  const h=bx.querySelector('h2,h3');if(h){h.id=h.id||'m-tt';bx.setAttribute('aria-labelledby',h.id)}else bx.removeAttribute('aria-labelledby');
- m.classList.add('on');document.body.classList.add('mo');fora().forEach(e=>e&&(e.inert=true));
+ m.classList.add('on');document.body.classList.add('mo');inerte();
  const f=bx.querySelector('button,input,select,textarea,a[href]');f&&f.focus();
 }
+// Limite de Doherty: inert recalcula o estilo da página toda (~15 ms com CPU 4x); entra logo depois do 1º quadro do modal.
+// Nesse meio-tempo o fundo do modal já segura o toque e o foco já está dentro dele.
+function inerte(){const v=modal.v=(modal.v||0)+1;requestAnimationFrame(()=>setTimeout(()=>{if(modal.v===v&&$('#modal').classList.contains('on'))fora().forEach(e=>e&&(e.inert=true))},0))}
 // fechar passa pelo gestos.js: o detalhe encolhe de volta ao card de origem
 function closeM(){G.fechar(closeM0)}
 function closeM0(){
- const m=$('#modal');if(!m.classList.contains('on'))return;m.classList.remove('on');document.body.classList.remove('mo');fora().forEach(e=>e&&(e.inert=false));
+ const m=$('#modal');if(!m.classList.contains('on'))return;modal.v=(modal.v||0)+1;m.classList.remove('on');document.body.classList.remove('mo');fora().forEach(e=>e&&(e.inert=false));
  // quem abriu pode ter sido redesenhado enquanto o modal estava aberto: procura o equivalente pela mesma chave do render()
  let r=modal.ret;const k=modal.retK;modal.ret=modal.retK=null;
  if(r&&!r.isConnected&&k){try{r=$('#app').querySelector(k)}catch(e){r=null}}
@@ -110,8 +113,11 @@ function render(){
  document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===view);a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  clearInterval(clockIv);if(drawChart.ro){drawChart.ro.disconnect();drawChart.ro=null}
  const app=$('#app'),fk=render.next||fkey(document.activeElement);render.next=null;
- app.innerHTML=view==='semana'?vSemana():view==='exercicios'?vLib():view==='progresso'?vProg():(active?vAtivo():vHoje());
+ const v=render.v=(render.v||0)+1,lote=view==='hoje'&&active&&render.lote?cardsVisiveis():0;render.lote=false;
+ app.innerHTML=view==='semana'?vSemana():view==='exercicios'?vLib():view==='progresso'?vProg():(active?vAtivo(lote||Infinity):vHoje());
  render.just=null;
+ if(lote&&active.items.length>lote)requestAnimationFrame(()=>setTimeout(()=>resto(v,lote),0));
+ if(view==='hoje'&&active)soltarMiniaturas();
  if(fk&&!$('#modal').classList.contains('on')){let el=null;try{el=app.querySelector(fk)}catch(e){}el&&el.focus({preventScroll:true})}
  if(view==='progresso')drawChart();
  if(view==='hoje'&&active){const tick=()=>{const c=$('#clk');c&&(c.textContent=hms((Date.now()-active.start)/1000))};tick();clockIv=setInterval(tick,1000)}
@@ -170,14 +176,30 @@ function setRows(i,ix,prev,cur){
    <button class="ck" data-a="check" aria-pressed="${!!t.done}" aria-label="${t.done?'Desmarcar':'Concluir'} série ${si+1}">✓</button></div>`}).join('');
  return`${i.sets.some(t=>t.pr)?`<span class="selo${i.sets.some(t=>t.pr&&render.just===ix+'-'+i.sets.indexOf(t))?' just':''}">Recorde!</span>`:''}<div class="sets"><div class="set hd" aria-hidden="true"><span>#</span><span>Anterior</span><span>kg</span><span>reps</span><span></span></div>${rows}</div>`;
 }
-function vAtivo(){
- const a=active,pg=progresso(),cur=cursor();
+/* Limite de Doherty: ao começar o treino, o 1º quadro leva só a barra e os cards que cabem na tela;
+   o resto (e o card de adicionar, com ~30 opções) entra no quadro seguinte (resto). n = quantos cards montar. */
+function vAtivo(n=Infinity){
+ const a=active,pg=progresso(),cur=cursor(),tudo=n>=a.items.length;
  return `<div class="bar"><div class="bl"><div class="bt"><span class="clock" id="clk">0:00</span><span class="lab bn">${esc(a.name)}</span></div><div class="lab" id="bpg">${pg.txt}</div></div><i class="bpg" style="width:${pg.pct}%"></i></div>
- ${a.items.map((i,ix)=>cardEx(i,ix,cur)).join('')}
- <div class="card"><label class="lab" for="addex">Adicionar exercício</label><div class="row"><select id="addex" class="sp">${exOpts('')}</select><button data-a="add-ex">Adicionar</button></div>
- <label class="lab" for="note" style="display:block;margin-top:12px">Anotações do treino</label><textarea id="note" data-f="note" placeholder="Como foi? Dor, energia, ajuste de banco…">${esc(a.note||'')}</textarea>
- <div class="row" style="margin-top:12px"><span class="sp"></span><button class="gh" data-a="cancel">Descartar treino</button></div></div>
+ ${a.items.slice(0,n).map((i,ix)=>cardEx(i,ix,cur)).join('')}
+ ${tudo?cauda():''}
  ${barraAcao(cur)}`;
+}
+// cards ex. têm ~420px; abaixo da barra do treino cabem (altura - 140) / 420 deles
+const cardsVisiveis=()=>Math.max(1,Math.ceil((innerHeight-140)/420));
+function resto(v,n){
+ const ac=$('#acao');
+ if(render.v!==v||view!=='hoje'||!active||!ac)return;// a tela já foi redesenhada inteira
+ const cur=cursor(),t=document.createElement('template');
+ t.innerHTML=active.items.slice(n).map((i,k)=>cardEx(i,n+k,cur)).join('')+cauda();
+ [...t.content.children].forEach(el=>el.setAttribute('data-lote',''));// js/movimento.js: não é tela nova, sem cascata
+ ac.before(t.content);soltarMiniaturas();
+}
+function cauda(){
+ const a=active;
+ return `<div class="card"><label class="lab" for="addex">Adicionar exercício</label><div class="row"><select id="addex" class="sp">${exOpts('')}</select><button data-a="add-ex">Adicionar</button></div>
+ <label class="lab" for="note" style="display:block;margin-top:12px">Anotações do treino</label><textarea id="note" data-f="note" placeholder="Como foi? Dor, energia, ajuste de banco…">${esc(a.note||'')}</textarea>
+ <div class="row" style="margin-top:12px"><span class="sp"></span><button class="gh" data-a="cancel">Descartar treino</button></div></div>`;
 }
 /* card do exercício: à vista só o essencial (séries, −/+, ✓); o resto fica no menu ⋯ */
 function cardEx(i,ix,cur){
@@ -304,7 +326,7 @@ function startPlan(pid){
  const p=pid&&R.plans[pid];
  active={id:'s'+Date.now(),plan:pid||null,name:p?p.n:'Treino livre',start:Date.now(),note:'',
   items:p?p.items.map(i=>({ex:i.ex,target:i.sets,reps:i.reps,rest:i.rest,sets:Array.from({length:Math.max(1,i.sets)},()=>({w:'',r:'',done:false}))})):[]};
- menuIx=-1;saveA();pick=null;render();scrollTo(0,0);
+ menuIx=-1;saveA();pick=null;render.lote=true;render();scrollTo(0,0);
 }
 function addExActive(id){active.items.push({ex:id,target:3,reps:'8-12',rest:90,sets:[0,1,2].map(()=>({w:'',r:'',done:false}))});saveA();render()}
 function finish(){

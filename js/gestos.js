@@ -195,7 +195,8 @@ function partesTreino(){
  if(b)return{box:b,tt:b.querySelector('.bn'),cta:$('#app .acao-fixa'),itens:[...document.querySelectorAll('#app .ex[data-ix] h3')]};
  return null;
 }
-function nomearTreino(p,on){if(!p)return;p.box.style.viewTransitionName=on?'g-card':'';if(p.tt)p.tt.style.viewTransitionName=on?'g-tt':'';if(p.cta)p.cta.style.viewTransitionName=on?'g-cta':'';p.itens.forEach((el,i)=>{if(visivel(el)||!on)el.style.viewTransitionName=on?'g-li-'+i:''})}
+// lê todas as posições antes de escrever o primeiro nome: intercalar leitura e escrita força um layout por item
+function nomearTreino(p,on){if(!p)return;const vis=on?p.itens.map(visivel):null;p.box.style.viewTransitionName=on?'g-card':'';if(p.tt)p.tt.style.viewTransitionName=on?'g-tt':'';if(p.cta)p.cta.style.viewTransitionName=on?'g-cta':'';p.itens.forEach((el,i)=>{if(!on||vis[i])el.style.viewTransitionName=on?'g-li-'+i:''})}
 function metamorfose(fn){
  const p0=partesTreino(),nv=nivel('comecar');
  if(RM()||nv==='nenhum'||!p0||!visivel(p0.box)){fn();return}
